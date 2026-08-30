@@ -13,9 +13,9 @@ type MakhdomLogoProps = {
 };
 
 const LOGO = {
-  mark: "/brand/makhdom-logo-mark.png?v=2",
+  mark: "/brand/makhdom-logo-mark.png?v=3",
   dark: "/brand/makhdom-logo-dark.png",
-  light: "/brand/makhdom-logo-light.png?v=2",
+  light: "/brand/makhdom-logo-light.png?v=3",
 } as const;
 
 export function MakhdomLogo({ variant = "full", className }: MakhdomLogoProps) {

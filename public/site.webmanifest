@@ -1,0 +1,24 @@
+{
+  "name": "مخدوم — صيانة عامة",
+  "short_name": "مخدوم",
+  "description": "خدمات صيانة متكاملة .. بجودة عالية",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F2744",
+  "theme_color": "#0F2744",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/favicon.png?v=5",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png?v=5",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Building2,
   Check,
@@ -22,9 +22,13 @@ import { Badge } from "@/components/ui/badge";
 import { DocUploader } from "@/components/subcontractor/DocUploader";
 import { SignaturePad } from "@/components/subcontractor/SignaturePad";
 import { SERVICE_REGIONS, type PartnerCompany } from "@/lib/regions";
-import { categories } from "@/data/store-data";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
+import { ServiceCascadePicker } from "@/components/subcontractor/ServiceCascadePicker";
+import {
+  selectionsToServiceIds,
+  type PartnerServiceSelection,
+} from "@/lib/service-catalog";
 import {
   CONTRACT_CLAUSES,
   CONTRACT_VERSION,
@@ -58,7 +62,7 @@ type FormState = {
   locationDetails: string;
   crNumber: string;
   regionIds: string[];
-  serviceIds: string[];
+  serviceSelections: PartnerServiceSelection[];
   workStart: string;
   workEnd: string;
   logoDoc: UploadedDoc | null;
@@ -80,7 +84,7 @@ const emptyForm = (): FormState => ({
   locationDetails: "",
   crNumber: "",
   regionIds: ["khamis-mushait"],
-  serviceIds: [],
+  serviceSelections: [],
   workStart: "08:00",
   workEnd: "22:00",
   logoDoc: null,
@@ -126,15 +130,12 @@ export function CompanyApplyForm({ onSubmitted, onError }: Props) {
   const set = <K extends keyof FormState>(key: K, val: FormState[K]) =>
     setForm((v) => ({ ...v, [key]: val }));
 
-  const toggle = (list: string[], id: string, key: "regionIds" | "serviceIds") => {
+  const toggle = (list: string[], id: string, key: "regionIds") => {
     setForm((v) => ({
       ...v,
       [key]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id],
     }));
   };
-
-  const popular = useMemo(() => categories.filter((c) => c.section === "popular"), []);
-  const more = useMemo(() => categories.filter((c) => c.section !== "popular"), []);
 
   const validateStep = (n: number): string | null => {
     if (n === 1) {
@@ -153,7 +154,7 @@ export function CompanyApplyForm({ onSubmitted, onError }: Props) {
     }
     if (n === 3) {
       if (form.regionIds.length === 0) return "اختر منطقة عمل واحدة على الأقل";
-      if (form.serviceIds.length === 0) return "اختر خدمة واحدة على الأقل";
+      if (form.serviceSelections.length === 0) return "أضف خدمة واحدة على الأقل";
     }
     if (n === 4) {
       if (!form.accepted) return "يجب الموافقة على العقد قبل الإرسال";
@@ -198,7 +199,8 @@ export function CompanyApplyForm({ onSubmitted, onError }: Props) {
       email: form.email.trim(),
       crNumber: normalizeCr(form.crNumber),
       regionIds: form.regionIds,
-      serviceIds: form.serviceIds,
+      serviceIds: selectionsToServiceIds(form.serviceSelections),
+      serviceSelections: form.serviceSelections,
       createdAt: new Date().toISOString(),
     };
     const app: CompanyApplication = {
@@ -215,6 +217,7 @@ export function CompanyApplyForm({ onSubmitted, onError }: Props) {
       locationDetails: form.locationDetails.trim(),
       workStart: form.workStart,
       workEnd: form.workEnd,
+      serviceSelections: form.serviceSelections,
       docs: {
         logo: form.logoDoc || undefined,
         cr: form.crDoc || undefined,
@@ -462,47 +465,11 @@ export function CompanyApplyForm({ onSubmitted, onError }: Props) {
             </div>
           </FormSection>
 
-          <div className="space-y-2">
-            <Label>الخدمات المقدّمة *</Label>
-            <p className="text-[11px] text-muted-foreground">الأكثر طلباً</p>
-            <div className="grid grid-cols-2 gap-2">
-              {popular.map((c) => {
-                const on = form.serviceIds.includes(c.id);
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => toggle(form.serviceIds, c.id, "serviceIds")}
-                    className={cn(
-                      "rounded-xl border px-3 py-2 text-xs text-right",
-                      on ? "border-primary bg-primary/10 font-semibold" : "hover:bg-muted",
-                    )}
-                  >
-                    {c.name}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-[11px] text-muted-foreground pt-1">خدمات إضافية</p>
-            <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pe-1">
-              {more.map((c) => {
-                const on = form.serviceIds.includes(c.id);
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => toggle(form.serviceIds, c.id, "serviceIds")}
-                    className={cn(
-                      "rounded-xl border px-3 py-2 text-xs text-right",
-                      on ? "border-primary bg-primary/10 font-semibold" : "hover:bg-muted",
-                    )}
-                  >
-                    {c.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <ServiceCascadePicker
+            value={form.serviceSelections}
+            onChange={(serviceSelections) => setForm((v) => ({ ...v, serviceSelections }))}
+            onError={onError}
+          />
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">

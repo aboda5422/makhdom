@@ -1,5 +1,6 @@
 import { haversineKm } from "@/lib/geo";
 import type { Branch } from "@/lib/branch";
+import type { PartnerServiceSelection } from "@/lib/service-catalog";
 
 export type ServiceRegion = {
   id: string;
@@ -64,6 +65,7 @@ export type PartnerCompany = {
   crNumber?: string;
   regionIds: string[];
   serviceIds: string[];
+  serviceSelections?: PartnerServiceSelection[];
   createdAt: string;
 };
 

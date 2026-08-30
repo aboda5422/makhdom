@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Loader2, Building2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import SubcontractorBottomNav from "./SubcontractorBottomNav";
 import { useSubcontractorAuth } from "@/hooks/useSubcontractorAuth";
 import { MakhdomLogo } from "@/components/brand/MakhdomLogo";
@@ -44,8 +44,8 @@ const SubcontractorLayout = ({ children, title, backTo }: SubcontractorLayoutPro
         )}
         {title && <h1 className="font-heading font-bold text-lg truncate">{title}</h1>}
         <div className="mr-auto">
-          <Badge variant="secondary" className="gap-1 font-medium max-w-[200px] truncate">
-            <Building2 className="h-3 w-3 shrink-0 text-primary" />
+          <Badge variant="secondary" className="gap-1.5 font-medium max-w-[200px] truncate pr-2">
+            <MakhdomLogo variant="mark" className="h-4 w-4 shrink-0" />
             <span className="truncate">{companyName || "المقاول الباطن"}</span>
           </Badge>
         </div>

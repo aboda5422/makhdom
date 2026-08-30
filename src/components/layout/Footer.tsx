@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useRef, useState } from "react";
-import { Phone, MapPin, MessageCircle, MessageSquare, Wrench, ShieldCheck, Building2 } from "lucide-react";
+import { Phone, MapPin, MessageCircle, MessageSquare, Wrench, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { categories, categorySections } from "@/data/store-data";
 import { MakhdomLogo } from "@/components/brand/MakhdomLogo";
@@ -52,7 +52,7 @@ const Footer = () => {
         {/* Top section: Logo + Social + App download */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8 pb-8 border-b border-[#C9A227]/25">
           {/* Logo & description */}
-          <div className="flex flex-col items-center text-center max-w-[275px]">
+          <div className="flex flex-col items-center text-center max-w-[303px]">
             <div
               className="cursor-pointer select-none mb-2"
               onMouseDown={startPress}
@@ -62,7 +62,7 @@ const Footer = () => {
               onTouchEnd={cancelPress}
               onTouchCancel={cancelPress}
             >
-              <MakhdomLogo variant="light" className="h-[60px] max-w-[275px] mx-auto object-center" />
+              <MakhdomLogo variant="light" className="h-[66px] max-w-[303px] mx-auto object-center" />
             </div>
             <p className="text-sm text-white/65 w-full text-center">
               {t(BRAND.taglineAr, BRAND.taglineEn)}
@@ -287,7 +287,7 @@ const Footer = () => {
                 navigate("/subcontractor/login");
               }}
             >
-              <Building2 className="h-5 w-5 text-primary" />
+              <MakhdomLogo variant="mark" className="h-5 w-5 shrink-0" />
               <div className="text-right">
                 <div className="font-semibold">المقاول الباطن</div>
                 <div className="text-xs text-muted-foreground">دخول شركات الصيانة</div>

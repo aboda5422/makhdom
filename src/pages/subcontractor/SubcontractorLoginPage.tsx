@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2, Building2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -93,13 +93,10 @@ const SubcontractorLoginPage = () => {
           {join ? (
             <MakhdomLogo variant="full" className="mx-auto h-12 max-w-[220px]" />
           ) : (
-            <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-              <Building2 className="h-7 w-7 text-primary" />
-            </div>
+            <MakhdomLogo variant="mark" className="mx-auto h-16 w-16 object-contain" />
           )}
           <div>
-            <CardTitle className="text-xl flex items-center justify-center gap-2">
-              {join && <Building2 className="h-5 w-5 text-primary" />}
+            <CardTitle className="text-xl">
               {join ? "تسجيل شركة منفّذة" : BRAND.nameAr}
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1">

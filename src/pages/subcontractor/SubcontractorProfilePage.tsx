@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { LogOut, Building2 } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { MakhdomLogo } from "@/components/brand/MakhdomLogo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -28,9 +29,7 @@ const SubcontractorProfilePage = () => {
       <div className="p-4 max-w-lg mx-auto space-y-4">
         <Card>
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-              <Building2 className="h-7 w-7 text-primary" />
-            </div>
+            <MakhdomLogo variant="mark" className="h-14 w-14 shrink-0 object-contain" />
             <div>
               <p className="font-heading font-bold">{companyName || "المقاول الباطن"}</p>
               <p className="text-sm text-muted-foreground">{BRAND.fullNameAr}</p>

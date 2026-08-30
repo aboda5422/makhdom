@@ -1,4 +1,5 @@
 import { savePartnerCompany, type PartnerCompany } from "@/lib/regions";
+import type { PartnerServiceSelection } from "@/lib/service-catalog";
 
 export type UploadedDoc = {
   name: string;
@@ -32,6 +33,7 @@ export type CompanyApplication = {
   locationDetails: string;
   workStart: string;
   workEnd: string;
+  serviceSelections: PartnerServiceSelection[];
   docs: {
     logo?: UploadedDoc;
     cr?: UploadedDoc;

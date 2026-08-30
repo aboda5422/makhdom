@@ -29,6 +29,8 @@ const Header = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuTouchStart = useRef<{ x: number; y: number } | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
@@ -146,6 +148,23 @@ const Header = () => {
     }
   };
 
+  const handleMenuTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    menuTouchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleMenuTouchEnd = (e: React.TouchEvent) => {
+    const start = menuTouchStart.current;
+    menuTouchStart.current = null;
+    if (!start || e.changedTouches.length !== 1) return;
+
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (dx > 72 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      setMenuOpen(false);
+    }
+  };
+
   return (
     <header
       className={`sticky top-0 z-50 bg-background transition-shadow duration-200 ${
@@ -155,16 +174,27 @@ const Header = () => {
       <div className="container flex items-center justify-between h-[68px] gap-3 lg:gap-6">
         {/* Mobile: Hamburger */}
         {isMobile && (
-          <Sheet>
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <button className="p-2 hover:bg-muted rounded-lg transition-colors">
                 <Menu className="h-6 w-6" />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] p-0 overflow-y-auto">
-              <SheetHeader className="p-4 pr-12 border-b">
-                <SheetTitle className="!mt-0 text-center">
-                  <MakhdomLogo variant="light" className="mx-auto h-[60px] max-w-[275px] object-center" />
+            <SheetContent
+              side="right"
+              hideClose
+              className="w-[300px] p-0 overflow-y-auto"
+              onTouchStart={handleMenuTouchStart}
+              onTouchEnd={handleMenuTouchEnd}
+            >
+              <SheetHeader
+                className="border-b border-[#0F2744] bg-[#0F2744] px-4 py-6 flex flex-col items-center justify-center"
+              >
+                <SheetTitle className="!mt-0 w-full flex items-center justify-center">
+                  <MakhdomLogo
+                    variant="light"
+                    className="mx-auto h-[88px] w-full max-w-[334px] object-contain object-center"
+                  />
                 </SheetTitle>
               </SheetHeader>
               <div className="p-4 space-y-4">
@@ -173,6 +203,7 @@ const Header = () => {
                     <Link
                       to="/profile"
                       className="flex items-center gap-2"
+                      onClick={() => setMenuOpen(false)}
                     >
                       <User className="h-5 w-5 text-primary" />
                       <span className="font-medium text-sm">{displayName || t("حسابي", "My Account")}</span>
@@ -186,7 +217,11 @@ const Header = () => {
                     </button>
                   </div>
                 ) : (
-                  <Link to="/auth" className="flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl px-4 py-3 font-semibold text-sm">
+                  <Link
+                    to="/auth"
+                    className="flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl px-4 py-3 font-semibold text-sm"
+                    onClick={() => setMenuOpen(false)}
+                  >
                     <User className="h-5 w-5" />
                     <span>{t("تسجيل الدخول", "Sign In")}</span>
                   </Link>
@@ -241,6 +276,7 @@ const Header = () => {
                             key={cat.id}
                             to={`/category/${cat.id}`}
                             className="flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-muted transition-colors text-sm"
+                            onClick={() => setMenuOpen(false)}
                           >
                             <span className="text-lg">{cat.icon}</span>
                             <span>{lang === "ar" ? cat.name : cat.nameEn}</span>

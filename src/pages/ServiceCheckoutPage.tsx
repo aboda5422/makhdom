@@ -20,6 +20,11 @@ import {
 } from "@/lib/branch";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { startGuestSession, isAnonymousUser } from "@/lib/guest";
+import {
+  ProblemMediaAttachments,
+  type ProblemAttachment,
+} from "@/components/service/ProblemMediaAttachments";
+import { uploadOrderAttachments } from "@/lib/order-attachments";
 
 const timeSlots = [
   "في أقرب وقت",
@@ -42,6 +47,7 @@ const ServiceCheckoutPage = () => {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [problemDescription, setProblemDescription] = useState("");
+  const [attachments, setAttachments] = useState<ProblemAttachment[]>([]);
   const [selectedTime, setSelectedTime] = useState(timeSlots[0]);
   const [selectedAddress, setSelectedAddress] = useState<CustomerAddressPayload | null>(null);
   const [showMapPicker, setShowMapPicker] = useState(false);
@@ -98,14 +104,12 @@ const ServiceCheckoutPage = () => {
       }
     }
 
-    const notes = [
+    const notesParts = [
       `الخدمات: ${serviceNames}`,
       problemDescription.trim() ? `الوصف: ${problemDescription.trim()}` : "",
       `الوقت المفضل: ${selectedTime}`,
       selectedBranch ? `المنطقة: ${selectedBranch.name}` : "",
-    ]
-      .filter(Boolean)
-      .join(" | ");
+    ].filter(Boolean);
 
     const { data: order, error } = await supabase
       .from("orders")
@@ -124,7 +128,7 @@ const ServiceCheckoutPage = () => {
         payment_method: "cash",
         branch_id: selectedBranch?.id || null,
         national_address: selectedAddress.national_address || null,
-        notes,
+        notes: notesParts.join(" | "),
       } as any)
       .select()
       .single();
@@ -133,6 +137,24 @@ const ServiceCheckoutPage = () => {
       setProcessing(false);
       toast({ title: t("حدث خطأ", "Error"), description: error?.message, variant: "destructive" });
       return;
+    }
+
+    if (attachments.length > 0) {
+      try {
+        const mediaUrls = await uploadOrderAttachments(uid, order.id, attachments);
+        if (mediaUrls.length) {
+          const notesWithMedia = [...notesParts, `مرفقات: ${mediaUrls.join(" ")}`].join(" | ");
+          await supabase.from("orders").update({ notes: notesWithMedia }).eq("id", order.id);
+        }
+      } catch (uploadErr: any) {
+        setProcessing(false);
+        toast({
+          title: t("تعذّر رفع المرفقات", "Upload failed"),
+          description: uploadErr?.message || t("حاول مرة أخرى", "Try again"),
+          variant: "destructive",
+        });
+        return;
+      }
     }
 
     const orderItems = items.map(({ service }) => ({
@@ -217,6 +239,11 @@ const ServiceCheckoutPage = () => {
               onChange={(e) => setProblemDescription(e.target.value)}
               placeholder={t("مثال: تسريب في الحمام، مكيف لا يبرد...", "e.g. bathroom leak, AC not cooling...")}
               className="mt-1 min-h-[100px]"
+            />
+            <ProblemMediaAttachments
+              attachments={attachments}
+              onChange={setAttachments}
+              disabled={processing}
             />
           </div>
 
