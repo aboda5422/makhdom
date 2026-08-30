@@ -181,7 +181,8 @@ const Footer = () => {
             </div>
             <div className="text-right">
               <p className="text-xs text-background/60">السجل التجاري</p>
-              <p className="text-sm font-bold" dir="ltr">—</p>
+              <p className="text-sm font-bold">{BRAND.legalNameAr}</p>
+              <p className="text-xs text-background/80" dir="ltr">{BRAND.crNumber}</p>
             </div>
           </div>
 

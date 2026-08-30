@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { MapPin, Clock, Loader2, ClipboardList } from "lucide-react";
+import { MapPin, Clock, Loader2, ClipboardList, AlertTriangle } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,11 @@ import {
   type ProblemAttachment,
 } from "@/components/service/ProblemMediaAttachments";
 import { uploadOrderAttachments } from "@/lib/order-attachments";
+import {
+  useActiveDeliveryZones,
+  isLocationCovered,
+  SERVICE_OUT_OF_COVERAGE_MESSAGE,
+} from "@/hooks/useDeliveryZones";
 
 const timeSlots = [
   "في أقرب وقت",
@@ -39,6 +44,7 @@ const timeSlots = [
 const ServiceCheckoutPage = () => {
   const { items, clearRequest } = useServiceRequest();
   const { selectedBranch } = useBranch();
+  const { active: activeZones } = useActiveDeliveryZones(selectedBranch?.id);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t, lang } = useLanguage();
@@ -80,6 +86,12 @@ const ServiceCheckoutPage = () => {
     .map((i) => (lang === "ar" ? i.service.name : i.service.nameEn))
     .join(" · ");
 
+  const addressOutsideCoverage =
+    selectedAddress &&
+    addressHasCoords(selectedAddress) &&
+    activeZones.length > 0 &&
+    !isLocationCovered(selectedAddress.lat!, selectedAddress.lng!, activeZones);
+
   const placeRequest = async () => {
     if (!name.trim() || !phone.trim()) {
       toast({ title: t("بيانات ناقصة", "Missing info"), description: t("أدخل الاسم ورقم الجوال", "Enter name and phone"), variant: "destructive" });
@@ -87,6 +99,14 @@ const ServiceCheckoutPage = () => {
     }
     if (!selectedAddress) {
       toast({ title: t("حدد الموقع", "Select location"), description: t("اختر عنوان تنفيذ الخدمة", "Choose service address"), variant: "destructive" });
+      return;
+    }
+    if (addressOutsideCoverage) {
+      toast({
+        title: t("خارج نطاق التغطية", "Outside coverage area"),
+        description: t(SERVICE_OUT_OF_COVERAGE_MESSAGE, SERVICE_OUT_OF_COVERAGE_MESSAGE),
+        variant: "destructive",
+      });
       return;
     }
 
@@ -253,14 +273,22 @@ const ServiceCheckoutPage = () => {
               {t("موقع تنفيذ الخدمة", "Service location")}
             </Label>
             {selectedAddress ? (
-              <div className="rounded-xl border p-4 flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-medium">{formatAddressLabel(selectedAddress.label)}</p>
-                  <p className="text-sm text-muted-foreground mt-1">{selectedAddress.address}</p>
+              <div className="space-y-3">
+                <div className="rounded-xl border p-4 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-medium">{formatAddressLabel(selectedAddress.label)}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{selectedAddress.address}</p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => setSelectedAddress(null)}>
+                    {t("تغيير", "Change")}
+                  </Button>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => setSelectedAddress(null)}>
-                  {t("تغيير", "Change")}
-                </Button>
+                {addressOutsideCoverage && (
+                  <div className="flex items-start gap-2 text-sm bg-destructive/10 text-destructive border border-destructive/30 rounded-lg p-3">
+                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+                    <span>{t(SERVICE_OUT_OF_COVERAGE_MESSAGE, SERVICE_OUT_OF_COVERAGE_MESSAGE)}</span>
+                  </div>
+                )}
               </div>
             ) : showMapPicker ? (
               <AddressMapPicker
@@ -322,7 +350,11 @@ const ServiceCheckoutPage = () => {
             </p>
           )}
 
-          <Button className="w-full h-12 text-base" onClick={placeRequest} disabled={processing}>
+          <Button
+            className="w-full h-12 text-base"
+            onClick={placeRequest}
+            disabled={processing || !!addressOutsideCoverage}
+          >
             {processing ? <Loader2 className="h-5 w-5 animate-spin" /> : t("إرسال طلب الخدمة", "Submit service request")}
           </Button>
         </div>

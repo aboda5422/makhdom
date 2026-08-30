@@ -14,7 +14,7 @@ type MakhdomLogoProps = {
 
 const LOGO = {
   mark: "/brand/makhdom-logo-mark.png?v=3",
-  dark: "/brand/makhdom-logo-dark.png",
+  dark: "/brand/makhdom-logo-dark.png?v=2",
   light: "/brand/makhdom-logo-light.png?v=3",
 } as const;
 

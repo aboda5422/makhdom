@@ -15,6 +15,9 @@ export type DeliveryZone = {
 export const OUT_OF_SERVICE_MESSAGE =
   "عذراً، هذا الموقع خارج نطاق التوصيل للفرع المحدد. جرّب فرعاً آخر أو عنواناً أقرب.";
 
+export const SERVICE_OUT_OF_COVERAGE_MESSAGE =
+  "عذراً، موقع تنفيذ الخدمة خارج نطاق التغطية الحالية. يرجى تعديل العنوان أو اختيار عنواناً ضمن المناطق المغطاة.";
+
 async function fetchDeliveryZones(branchId?: string | null): Promise<DeliveryZone[]> {
   let query = supabase
     .from("delivery_zones")

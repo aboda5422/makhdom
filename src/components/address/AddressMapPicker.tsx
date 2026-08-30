@@ -25,6 +25,8 @@ interface AddressMapPickerProps {
   onAddressSelected: (address: CustomerAddressPayload) => void;
   initialLat?: number;
   initialLng?: number;
+  /** When true, block save and show errors for locations outside delivery zones (checkout). */
+  enforceCoverage?: boolean;
 }
 
 const KHAMIS_LAT = 18.3;
@@ -54,7 +56,12 @@ const methodBtn = (active: boolean) =>
     active ? "border-primary bg-primary/5 text-primary" : "border-border hover:border-primary/30"
   }`;
 
-const AddressMapPicker = ({ onAddressSelected, initialLat, initialLng }: AddressMapPickerProps) => {
+const AddressMapPicker = ({
+  onAddressSelected,
+  initialLat,
+  initialLng,
+  enforceCoverage = false,
+}: AddressMapPickerProps) => {
   const cached = !initialLat && !initialLng ? loadLastLocation() : null;
   const [lat, setLat] = useState(initialLat || cached?.lat || KHAMIS_LAT);
   const [lng, setLng] = useState(initialLng || cached?.lng || KHAMIS_LNG);
@@ -362,7 +369,13 @@ const AddressMapPicker = ({ onAddressSelected, initialLat, initialLng }: Address
     if (!finalAddress && hasNational) finalAddress = `العنوان الوطني: ${national}`;
     if (!finalAddress && hasMap) finalAddress = `موقع محدد: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 
-    if (finalLat != null && finalLng != null && activeZones.length > 0 && !isLocationCovered(finalLat, finalLng, activeZones)) {
+    if (
+      enforceCoverage &&
+      finalLat != null &&
+      finalLng != null &&
+      activeZones.length > 0 &&
+      !isLocationCovered(finalLat, finalLng, activeZones)
+    ) {
       toast.error(OUT_OF_SERVICE_MESSAGE, { duration: 7000 });
       return;
     }
@@ -489,7 +502,7 @@ const AddressMapPicker = ({ onAddressSelected, initialLat, initialLng }: Address
             </p>
           )}
 
-          {mapTouched && activeZones.length > 0 && !covered && (
+          {enforceCoverage && mapTouched && activeZones.length > 0 && !covered && (
             <div className="flex items-start gap-2 text-sm bg-destructive/10 text-destructive border border-destructive/30 rounded-lg p-3">
               <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
               <span>{OUT_OF_SERVICE_MESSAGE}</span>
@@ -516,7 +529,7 @@ const AddressMapPicker = ({ onAddressSelected, initialLat, initialLng }: Address
             onClick={handleConfirm}
             className="w-full"
             size="lg"
-            disabled={mapTouched && activeZones.length > 0 && !covered}
+            disabled={enforceCoverage && mapTouched && activeZones.length > 0 && !covered}
           >
             <MapPin className="h-4 w-4 ml-2" />
             {method === "national" && !mapTouched && !nationalPinFound

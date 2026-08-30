@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
 import { useLanguage } from "@/contexts/LanguageContext";
 import HeroShowcaseCarousel from "@/components/home/HeroShowcaseCarousel";
-import { MakhdomLogo } from "@/components/brand/MakhdomLogo";
 import { cn } from "@/lib/utils";
 
 const HeroBanner = () => {
@@ -22,11 +21,6 @@ const HeroBanner = () => {
 
       <div className="relative px-6 pt-6 pb-5 md:p-10 flex flex-col md:flex-row md:items-stretch gap-5 md:gap-6">
         <div className="flex-1 space-y-4">
-          <div className="inline-flex items-center gap-2 bg-[#0F2744]/5 border border-[#C9A227]/30 rounded-full px-3 py-1 text-sm text-[#0F2744]">
-            <span className="w-2 h-2 rounded-full bg-[#C9A227] animate-pulse" />
-            {isAr ? BRAND.locationsAr : BRAND.locationsEn}
-          </div>
-
           <h1 className="font-heading font-bold text-3xl md:text-4xl leading-tight text-[#0F2744]">
             {isAr ? BRAND.fullNameAr : BRAND.fullNameEn}
           </h1>
@@ -54,8 +48,7 @@ const HeroBanner = () => {
               variant="outline"
               className="border-[#0F2744]/20 text-[#0F2744] hover:bg-[#0F2744]/5 hover:text-[#0F2744]"
             >
-              <Link to="/subcontractor/register">
-                <MakhdomLogo variant="mark" className="h-4 w-4 ml-2 shrink-0" />
+              <Link to="/subcontractor/register" className="justify-center text-center">
                 {isAr ? "انضم كشركة منفّذة" : "Join as a partner company"}
               </Link>
             </Button>

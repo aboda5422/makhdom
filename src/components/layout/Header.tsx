@@ -294,7 +294,7 @@ const Header = () => {
         {/* Logo: أيقونة مختصرة على الموبايل، مستطيل كامل على سطح المكتب */}
         <Link to="/" className="shrink-0 flex items-center">
           <MakhdomLogo variant="mark" className="md:hidden" />
-          <MakhdomLogo variant="full" className="hidden md:block h-12 max-w-[220px]" />
+          <MakhdomLogo variant="full" className="hidden md:block h-14 max-w-[250px]" />
         </Link>
 
         {/* Selected branch */}

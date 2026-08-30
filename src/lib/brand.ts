@@ -5,9 +5,9 @@ export const BRAND = {
   nameEn: "Makhdom",
   fullNameAr: "مخدوم — صيانة عامة",
   fullNameEn: "Makhdom — General Maintenance",
-  legalNameAr: "مخدوم للصيانة العامة",
-  legalNameEn: "Makhdom General Maintenance",
-  crNumber: "",
+  legalNameAr: "شركة مخدوم",
+  legalNameEn: "Makhdom Company",
+  crNumber: "7027641997",
   taglineAr: "خدمات متكاملة .. بجودة عالية",
   taglineEn: "Integrated services with high quality",
   descriptionAr:

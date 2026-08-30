@@ -829,7 +829,7 @@ const CheckoutPage = () => {
                   </Button>
                 </div>
               ) : showMapPicker ? (
-                <AddressMapPicker onAddressSelected={handleAddressSelected} />
+                <AddressMapPicker enforceCoverage onAddressSelected={handleAddressSelected} />
               ) : (
                 <div className="space-y-3">
                   {user && !isGuest && (
