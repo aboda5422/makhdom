@@ -52,21 +52,19 @@ const Footer = () => {
         {/* Top section: Logo + Social + App download */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8 pb-8 border-b border-[#C9A227]/25">
           {/* Logo & description */}
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <div
-                className="cursor-pointer select-none"
-                onMouseDown={startPress}
-                onMouseUp={cancelPress}
-                onMouseLeave={cancelPress}
-                onTouchStart={startPress}
-                onTouchEnd={cancelPress}
-                onTouchCancel={cancelPress}
-              >
-                <MakhdomLogo variant="admin" />
-              </div>
+          <div className="flex flex-col items-center text-center max-w-[275px]">
+            <div
+              className="cursor-pointer select-none mb-2"
+              onMouseDown={startPress}
+              onMouseUp={cancelPress}
+              onMouseLeave={cancelPress}
+              onTouchStart={startPress}
+              onTouchEnd={cancelPress}
+              onTouchCancel={cancelPress}
+            >
+              <MakhdomLogo variant="light" className="h-[60px] max-w-[275px] mx-auto object-center" />
             </div>
-            <p className="text-sm text-white/65 max-w-xs">
+            <p className="text-sm text-white/65 w-full text-center">
               {t(BRAND.taglineAr, BRAND.taglineEn)}
             </p>
           </div>

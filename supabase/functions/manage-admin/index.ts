@@ -41,7 +41,7 @@ serve(async (req) => {
       const u = (raw || "").trim().toLowerCase();
       if (!u) return "";
       if (u.includes("@")) return u;
-      return `${u}@staff.sanam`;
+      return `${u}@staff.makhdom`;
     };
 
     if (action === "create_branch_manager") {

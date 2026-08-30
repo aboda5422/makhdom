@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter, writeBranchId } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 import DriversMap from "@/components/admin/DriversMap";
 
 /* ─── KPI Cards ─── */
@@ -613,8 +614,9 @@ const AdminDriversPage = () => {
   const canSettle = role === "store_admin";
 
   const { data: drivers, isLoading } = useQuery({
-    queryKey: ["admin-drivers", scopedBranchIds],
+    queryKey: ["admin-drivers", scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return [];
       if (scopedBranchIds && scopedBranchIds.length > 0) {
         const { data: links, error: le } = await supabase
           .from("driver_branches" as any)

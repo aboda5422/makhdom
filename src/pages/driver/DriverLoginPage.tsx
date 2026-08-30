@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { staffEmailFromUsername } from "@/lib/admin-username";
-import logoFull from "@/assets/logo-full-light.png";
+import { MakhdomLogo } from "@/components/brand/MakhdomLogo";
 
 const REMEMBER_KEY = "makhdom:driver-login-remember";
 
@@ -82,7 +82,7 @@ const DriverLoginPage = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-[1.2rem]">
           <div className="flex justify-center">
-            <img src={logoFull} alt="مخدوم" className="h-11 w-auto max-w-[224px] object-contain" />
+            <MakhdomLogo variant="full" className="h-11 max-w-[224px]" />
           </div>
           <div>
             <CardTitle className="text-xl flex items-center justify-center gap-2">

@@ -6,6 +6,7 @@ import { MapPin, Truck, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter, fetchDriverIdsForBranches } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 interface DriverLocation {
   id: string;
@@ -30,6 +31,7 @@ const DriversMap = () => {
   const { data: drivers, isLoading } = useQuery({
     queryKey: ["admin-drivers-locations", scopedBranchIds],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return [] as DriverLocation[];
       const driverIds = await fetchDriverIdsForBranches(scopedBranchIds);
       let q = supabase
         .from("drivers")

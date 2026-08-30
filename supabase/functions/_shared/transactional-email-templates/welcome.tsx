@@ -4,8 +4,8 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'سنام سوبر ماركت'
-const SITE_URL = 'https://sanam.xbarawa.com'
+const SITE_NAME = 'مخدوم'
+const SITE_URL = 'https://makhdom.xbarawa.com'
 
 interface WelcomeProps {
   customerName?: string
@@ -14,40 +14,39 @@ interface WelcomeProps {
 const WelcomeEmail = ({ customerName }: WelcomeProps) => (
   <Html lang="ar" dir="rtl">
     <Head />
-    <Preview>مرحباً بك في {SITE_NAME} - بقالتك توصلك خلال دقائق 🛒</Preview>
+    <Preview>مرحباً بك في {SITE_NAME} — صيانة عامة بجودة عالية</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={header}>
           <Heading style={brand}>{SITE_NAME}</Heading>
-          <Text style={tagline}>بقالتك توصلك خلال دقائق</Text>
+          <Text style={tagline}>خدمات متكاملة .. بجودة عالية</Text>
         </Section>
 
         <Section style={card}>
           <Heading style={h2}>
-            {customerName ? `أهلاً وسهلاً ${customerName} 👋` : 'أهلاً وسهلاً بك 👋'}
+            {customerName ? `أهلاً وسهلاً ${customerName}` : 'أهلاً وسهلاً بك'}
           </Heading>
           <Text style={text}>
-            يسعدنا انضمامك إلى عائلة <strong>{SITE_NAME}</strong>. أصبحت الآن جاهزاً
-            للتسوق من تشكيلة واسعة من أجود المنتجات الطازجة وتوصيلها إلى باب منزلك.
+            يسعدنا انضمامك إلى عائلة <strong>{SITE_NAME}</strong>. اطلب خدمات الكهرباء والسباكة والمكيفات والمزيد بسهولة.
           </Text>
 
           <Hr style={hr} />
-          <Heading style={h3}>لماذا سنام؟</Heading>
+          <Heading style={h3}>لماذا مخدوم؟</Heading>
 
           <Row style={featureRow}>
-            <Column style={featureIcon}>🥬</Column>
+            <Column style={featureIcon}>🔧</Column>
             <Column style={featureText}>
-              <strong>منتجات طازجة</strong> — خضار وفواكه ومنتجات يومية بأعلى جودة
+              <strong>فنيون متخصصون</strong> — كهرباء، سباكة، مكيفات ودهانات
             </Column>
           </Row>
           <Row style={featureRow}>
-            <Column style={featureIcon}>🚚</Column>
+            <Column style={featureIcon}>⚡</Column>
             <Column style={featureText}>
-              <strong>توصيل سريع</strong> — من الفرع الأقرب إليك خلال دقائق
+              <strong>سرعة في الاستجابة</strong> — أقرب منفّذ في منطقتك
             </Column>
           </Row>
           <Row style={featureRow}>
-            <Column style={featureIcon}>💳</Column>
+            <Column style={featureIcon}>✅</Column>
             <Column style={featureText}>
               <strong>دفع آمن</strong> — مدى، فيزا، ماستركارد، Apple Pay، أو نقداً عند الاستلام
             </Column>
@@ -55,15 +54,15 @@ const WelcomeEmail = ({ customerName }: WelcomeProps) => (
           <Row style={featureRow}>
             <Column style={featureIcon}>📍</Column>
             <Column style={featureText}>
-              <strong>تتبع مباشر</strong> — تابع طلبك ومندوبك على الخريطة لحظة بلحظة
+              <strong>تتبع مباشر</strong> — تابع طلبك والفني حتى إتمام العمل
             </Column>
           </Row>
 
           <Hr style={hr} />
           <Section style={{ textAlign: 'center' as const, padding: '8px 0' }}>
-            <Text style={ctaText}>جاهز لطلبك الأول؟</Text>
+            <Text style={ctaText}>جاهز لطلب خدمتك؟</Text>
             <Button href={SITE_URL} style={button}>
-              ابدأ التسوق الآن
+              اطلب خدمة الآن
             </Button>
           </Section>
         </Section>

@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter, fetchDriverIdsForBranches } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 import KPICard from "@/components/admin/KPICard";
 import RecentOrders from "@/components/admin/RecentOrders";
 import DriversMap from "@/components/admin/DriversMap";
@@ -24,8 +25,25 @@ import {
 const AdminDashboard = () => {
   const { scopedBranchIds } = useAdminAuth();
   const { data: stats, isLoading } = useQuery({
-    queryKey: ["admin-kpi-stats", scopedBranchIds],
+    queryKey: ["admin-kpi-stats", scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) {
+        return {
+          todayOrders: 0,
+          todayRevenue: 0,
+          pendingOrders: 0,
+          availableDrivers: "0/0",
+          avgDeliveryMin: 0,
+          openComplaints: 0,
+          lowStock: 0,
+          totalOrders: 0,
+          todayViews: 0,
+          uniqueVisitors: 0,
+          abandonedCarts: 0,
+          abandonedValue: 0,
+          checkoutDrop: 0,
+        };
+      }
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const todayISO = today.toISOString();

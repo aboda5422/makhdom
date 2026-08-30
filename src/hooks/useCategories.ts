@@ -4,6 +4,8 @@ import type { Category } from "@/types/product";
 import { categorySections as defaultCategorySections, type CategorySection } from "@/data/store-data";
 import { useBranch } from "@/contexts/BranchContext";
 import { applyBranchFilter } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
+import { localCategories, localCategorySections } from "@/lib/local-catalog";
 
 /** Keep storefront + admin product category lists in sync after CRUD. */
 export const CATEGORY_QUERY_KEYS = ["categories", "all-categories", "admin-categories"] as const;
@@ -19,10 +21,12 @@ export function invalidateCategoryQueries(queryClient: ReturnType<typeof useQuer
 export const useCategories = () => {
   const { selectedBranch } = useBranch();
   const branchId = selectedBranch?.id;
+  const isolated = isSharedSanamDatabase();
   return useQuery<Category[]>({
-    queryKey: ["categories", branchId],
-    enabled: !!branchId,
+    queryKey: ["categories", branchId, isolated],
+    enabled: isolated || !!branchId,
     queryFn: async () => {
+      if (isolated) return localCategories();
       const { data, error } = await supabase
         .from("categories")
         .select("id, name, name_en, image, slug, section, is_active, sort_order, branch_id")
@@ -36,9 +40,11 @@ export const useCategories = () => {
 };
 
 export const useAllCategories = (scopedBranchIds?: string[] | null) => {
+  const isolated = isSharedSanamDatabase();
   return useQuery<Category[]>({
-    queryKey: ["all-categories", scopedBranchIds],
+    queryKey: ["all-categories", scopedBranchIds, isolated],
     queryFn: async () => {
+      if (isolated) return localCategories();
       let q = supabase
         .from("categories")
         .select("id, name, name_en, image, slug, section, is_active, sort_order, branch_id")
@@ -57,8 +63,9 @@ export const useAllCategories = (scopedBranchIds?: string[] | null) => {
 /** Main sections (الأقسام الرئيسية) — from store_settings with static fallback. */
 export const useCategorySections = () => {
   return useQuery<CategorySection[]>({
-    queryKey: ["store-settings", CATEGORY_SECTIONS_SETTING_KEY],
+    queryKey: ["store-settings", CATEGORY_SECTIONS_SETTING_KEY, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return localCategorySections;
       const { data, error } = await supabase
         .from("store_settings")
         .select("value")

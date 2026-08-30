@@ -122,7 +122,7 @@ export function AdminSidebar() {
         <div dir="rtl" className="flex min-h-0 flex-1 flex-col gap-2">
           {!collapsed && (
             <div className="p-4 border-b border-sidebar-border flex items-center gap-2">
-              <MakhdomLogo variant="admin" />
+              <MakhdomLogo variant="full" className="h-10 max-w-[180px]" />
               <div>
                 <p className="text-xs text-muted-foreground">لوحة الإدارة</p>
               </div>

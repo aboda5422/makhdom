@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTechnicianAuth } from "@/hooks/useTechnicianAuth";
 import { useTechnicianNotifications } from "@/hooks/useTechnicianNotifications";
 import { fetchDriverBranchIds } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 import TechnicianLayout from "@/components/technician/TechnicianLayout";
 
 const TechnicianOrdersPage = () => {
@@ -24,6 +25,11 @@ const TechnicianOrdersPage = () => {
 
   const fetchOrders = async () => {
     if (!driverId) return;
+    if (isSharedSanamDatabase()) {
+      setAvailableOrders([]);
+      setMyOrders([]);
+      return;
+    }
 
     const branchIds = await fetchDriverBranchIds(driverId);
     if (!branchIds.length) {

@@ -12,6 +12,7 @@ import { Search, Loader2, Eye, XCircle, Undo2, MapPin } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { mapsLinkFromCoords, parseMapsCoords } from "@/lib/maps-link";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 const statusMap: Record<string, { label: string; color: string }> = {
   pending: { label: "بانتظار", color: "bg-yellow-100 text-yellow-800" },
@@ -61,8 +62,9 @@ const AdminOrdersContent = () => {
   const [refunding, setRefunding] = useState(false);
 
   const { data: orders, isLoading } = useQuery({
-    queryKey: ["admin-orders", scopedBranchIds],
+    queryKey: ["admin-orders", scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return [];
       let q = supabase
         .from("orders")
         .select("*, order_items(*), branches(name, slug)")
@@ -80,6 +82,8 @@ const AdminOrdersContent = () => {
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status, notes }: { id: string; status: string; notes?: string }) => {
+      const { guardLegacyWrite } = await import("@/lib/legacy-isolation");
+      guardLegacyWrite("تحديث الطلبات");
       const update: any = { status: status as any };
       if (notes) update.notes = notes;
       if (status === "delivered") update.delivered_at = new Date().toISOString();

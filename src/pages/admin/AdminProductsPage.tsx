@@ -20,6 +20,8 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import ProductsBulkTools from "@/components/admin/ProductsBulkTools";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter, writeBranchId } from "@/lib/branch-scope";
+import { guardLegacyWrite, isSharedSanamDatabase } from "@/lib/legacy-isolation";
+import { localProducts } from "@/lib/local-catalog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -187,8 +189,9 @@ const AdminProductsPage = () => {
     (categories || []).find((c) => c.id === categoryId)?.section || "";
 
   const { data: products, isLoading } = useQuery({
-    queryKey: ["admin-products", scopedBranchIds],
+    queryKey: ["admin-products", scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return localProducts();
       const PAGE_SIZE = 1000;
       let all: any[] = [];
       let from = 0;
@@ -216,6 +219,7 @@ const AdminProductsPage = () => {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      guardLegacyWrite("حفظ الخدمات");
       const payload: any = {
         name: form.name, name_en: form.name_en || null, price: Number(form.price),
         original_price: form.original_price ? Number(form.original_price) : null,

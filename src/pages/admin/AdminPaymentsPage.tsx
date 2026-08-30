@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Wallet, TrendingUp, Undo2, AlertCircle } from "lucide-react";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 const paymentStatusMap: Record<string, { label: string; className: string }> = {
   pending: { label: "معلّق", className: "bg-yellow-100 text-yellow-800 border-yellow-300" },
@@ -33,8 +34,9 @@ const AdminPaymentsPage = () => {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const { data: payments, isLoading } = useQuery({
-    queryKey: ["admin-payments", from, to, statusFilter, scopedBranchIds],
+    queryKey: ["admin-payments", from, to, statusFilter, scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return [];
       let q = supabase
         .from("payments")
         .select("*, orders!inner(order_number, customer_name, customer_phone, branch_id)")

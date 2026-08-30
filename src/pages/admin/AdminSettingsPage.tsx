@@ -15,12 +15,14 @@ import AdminUsersSection from "@/components/admin/AdminUsersSection";
 import AdminActivityLogSection from "@/components/admin/AdminActivityLogSection";
 import { DEFAULT_NOTIFICATION_PREFS } from "@/hooks/useAdminNotifications";
 import { playNotificationSound, unlockNotificationAudio } from "@/lib/notification-sound";
+import { guardLegacyWrite, isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 const useSetting = (key: string, defaultValue: any) => {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({
-    queryKey: ["store-settings", key],
+    queryKey: ["store-settings", key, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return defaultValue;
       const { data, error } = await supabase
         .from("store_settings")
         .select("value")
@@ -33,6 +35,7 @@ const useSetting = (key: string, defaultValue: any) => {
 
   const mutation = useMutation({
     mutationFn: async (value: any) => {
+      guardLegacyWrite("حفظ الإعدادات");
       const { error } = await supabase
         .from("store_settings")
         .upsert({ key, value }, { onConflict: "key" });
@@ -42,7 +45,7 @@ const useSetting = (key: string, defaultValue: any) => {
       queryClient.invalidateQueries({ queryKey: ["store-settings", key] });
       toast.success("تم الحفظ بنجاح");
     },
-    onError: () => toast.error("حدث خطأ أثناء الحفظ"),
+    onError: (e: any) => toast.error(e?.message || "حدث خطأ أثناء الحفظ"),
   });
 
   return { data: data ?? defaultValue, isLoading, save: mutation.mutate, saving: mutation.isPending };

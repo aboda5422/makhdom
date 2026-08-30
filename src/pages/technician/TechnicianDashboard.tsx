@@ -11,6 +11,7 @@ import { useTechnicianAuth } from "@/hooks/useTechnicianAuth";
 import { useTechnicianGPS } from "@/hooks/useTechnicianGPS";
 import { useTechnicianNotifications } from "@/hooks/useTechnicianNotifications";
 import { fetchDriverBranchIds } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 import TechnicianLayout from "@/components/technician/TechnicianLayout";
 
 const motivationalMessages = [
@@ -52,6 +53,12 @@ const TechnicianDashboard = () => {
         setIsAvailable(driver.is_available);
         setDriverName(driver.full_name || "");
         setUnpaidPay(driver.pay_type === "per_order" ? Number(driver.unpaid_delivery_pay || 0) : null);
+      }
+
+      if (isSharedSanamDatabase()) {
+        setStats({ pending: 0, active: 0, delivered: 0, collections: 0 });
+        setActiveOrders([]);
+        return;
       }
 
       const today = new Date().toISOString().split("T")[0];

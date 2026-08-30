@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter, writeBranchId } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 interface Announcement {
   id: string;
@@ -38,6 +39,11 @@ const AdminAnnouncementsPage = () => {
 
   const fetchAnnouncements = async () => {
     setLoading(true);
+    if (isSharedSanamDatabase()) {
+      setAnnouncements([]);
+      setLoading(false);
+      return;
+    }
     let q = (supabase as any).from("announcements").select("*").order("sort_order", { ascending: true });
     q = applyBranchFilter(q, scopedBranchIds);
     const { data } = await q;

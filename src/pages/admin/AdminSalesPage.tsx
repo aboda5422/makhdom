@@ -17,6 +17,7 @@ import { format, subDays, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfM
 
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 type DateFilter = "today" | "week" | "month" | "custom";
 type CustodyFilter = "all" | "with_driver" | "remitted";
@@ -53,8 +54,9 @@ const AdminSalesPage = () => {
   const [paymentFilter, setPaymentFilter] = useState("all");
 
   const { data: orders, isLoading } = useQuery({
-    queryKey: ["admin-sales-orders", scopedBranchIds],
+    queryKey: ["admin-sales-orders", scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return [];
       let q = supabase
         .from("orders")
         .select("id, order_number, total, subtotal, delivery_fee, status, payment_method, created_at, collected_amount, cash_settled_at, customer_name, customer_phone, driver_id, drivers(full_name)")

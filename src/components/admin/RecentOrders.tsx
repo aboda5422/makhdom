@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 const statusLabels: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
   pending: { label: "قيد الانتظار", variant: "secondary" },
@@ -18,8 +19,9 @@ const statusLabels: Record<string, { label: string; variant: "default" | "second
 const RecentOrders = () => {
   const { scopedBranchIds } = useAdminAuth();
   const { data: orders, isLoading } = useQuery({
-    queryKey: ["admin-recent-orders", scopedBranchIds],
+    queryKey: ["admin-recent-orders", scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return [];
       let q = supabase
         .from("orders")
         .select("id, order_number, customer_name, total, status, created_at, payment_method")

@@ -15,6 +15,7 @@ import {
   type Branch,
   type BranchDeliveryRate,
 } from "@/lib/branch";
+import { nearestRegion, regionToBranch, SERVICE_REGIONS } from "@/lib/regions";
 
 type BranchContextValue = {
   branches: Branch[];
@@ -24,7 +25,6 @@ type BranchContextValue = {
   needsPicker: boolean;
   selectBranch: (branch: Branch | string, opts?: { persist?: boolean }) => void;
   clearBranch: () => void;
-  /** Open branch picker; optional city filter e.g. "مكة" or "الرياض" */
   openPicker: (cityFilter?: string | null) => void;
   pickerOpen: boolean;
   setPickerOpen: (open: boolean) => void;
@@ -33,50 +33,6 @@ type BranchContextValue = {
 
 const BranchContext = createContext<BranchContextValue | null>(null);
 
-async function fetchBranches(): Promise<Branch[]> {
-  const { data, error } = await supabase
-    .from("branches")
-    .select("id, name, address, city, slug, lat, lng, phone, is_active, delivery_fee, free_delivery_threshold, min_order, work_start, work_end")
-    .eq("is_active", true)
-    .order("city", { ascending: true })
-    .order("name", { ascending: true });
-  if (error) throw error;
-  return (data || []).map((b: any) => ({
-    id: b.id,
-    name: b.name,
-    address: b.address,
-    city: b.city,
-    slug: b.slug,
-    lat: Number(b.lat),
-    lng: Number(b.lng),
-    phone: b.phone,
-    is_active: !!b.is_active,
-    delivery_fee: Number(b.delivery_fee ?? 10),
-    free_delivery_threshold: Number(b.free_delivery_threshold ?? 100),
-    min_order: Number(b.min_order ?? 20),
-    work_start: String(b.work_start || "08:00").slice(0, 5),
-    work_end: String(b.work_end || "23:00").slice(0, 5),
-  }));
-}
-
-async function fetchRates(): Promise<BranchDeliveryRate[]> {
-  const { data, error } = await supabase
-    .from("branch_delivery_rates" as any)
-    .select("id, branch_id, max_distance_km, fee, sort_order")
-    .order("sort_order", { ascending: true });
-  if (error) {
-    console.warn("[branch-rates]", error.message);
-    return [];
-  }
-  return (data || []).map((r: any) => ({
-    id: r.id,
-    branch_id: r.branch_id,
-    max_distance_km: Number(r.max_distance_km),
-    fee: Number(r.fee),
-    sort_order: r.sort_order ?? 0,
-  }));
-}
-
 function isStaffPath(pathname: string) {
   return (
     pathname.startsWith("/admin") ||
@@ -84,6 +40,20 @@ function isStaffPath(pathname: string) {
     pathname.startsWith("/technician") ||
     pathname.startsWith("/subcontractor")
   );
+}
+
+function getPosition(): Promise<{ lat: number; lng: number } | null> {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) {
+      resolve(null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => resolve(null),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+    );
+  });
 }
 
 export function BranchProvider({ children }: { children: ReactNode }) {
@@ -101,20 +71,34 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   const [pickerCityFilter, setPickerCityFilter] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
-  const branchesQuery = useQuery({
-    queryKey: ["active-branches"],
-    queryFn: fetchBranches,
-    staleTime: 60_000,
+  const regionsQuery = useQuery({
+    queryKey: ["service-regions"],
+    queryFn: async () => SERVICE_REGIONS.map(regionToBranch),
+    staleTime: 60 * 60_000,
     enabled: !staffMode,
   });
+
   const ratesQuery = useQuery({
     queryKey: ["branch-delivery-rates"],
-    queryFn: fetchRates,
+    queryFn: async (): Promise<BranchDeliveryRate[]> => {
+      const { data, error } = await supabase
+        .from("branch_delivery_rates" as any)
+        .select("id, branch_id, max_distance_km, fee, sort_order")
+        .order("sort_order", { ascending: true });
+      if (error) return [];
+      return (data || []).map((r: any) => ({
+        id: r.id,
+        branch_id: r.branch_id,
+        max_distance_km: Number(r.max_distance_km),
+        fee: Number(r.fee),
+        sort_order: r.sort_order ?? 0,
+      }));
+    },
     staleTime: 60_000,
     enabled: !staffMode,
   });
 
-  const branches = branchesQuery.data || [];
+  const branches = regionsQuery.data || SERVICE_REGIONS.map(regionToBranch);
   const ratesByBranch = useMemo(() => {
     const map: Record<string, BranchDeliveryRate[]> = {};
     for (const r of ratesQuery.data || []) {
@@ -176,43 +160,74 @@ export function BranchProvider({ children }: { children: ReactNode }) {
       setReady(true);
       return;
     }
-    if (branchesQuery.isLoading) return;
-    const fromUrl = searchParams.get("location")?.trim();
-    if (fromUrl) {
-      const match = branches.find((b) => b.slug === fromUrl || b.id === fromUrl);
-      if (match) {
-        setSelectedSlug(match.slug);
-        try {
-          localStorage.setItem(BRANCH_STORAGE_KEY, match.slug);
-        } catch {
-          /* ignore */
-        }
-        setPickerOpenState(false);
-        setReady(true);
-        return;
+    if (regionsQuery.isLoading) return;
+
+    const applySlug = (slug: string) => {
+      setSelectedSlug(slug);
+      try {
+        localStorage.setItem(BRANCH_STORAGE_KEY, slug);
+      } catch {
+        /* ignore */
       }
+      setPickerOpenState(false);
+      setReady(true);
+    };
+
+    const fromUrl = searchParams.get("location")?.trim();
+    if (fromUrl && branches.some((b) => b.slug === fromUrl || b.id === fromUrl)) {
+      applySlug(fromUrl);
+      return;
     }
     if (selectedSlug && branches.some((b) => b.slug === selectedSlug)) {
       setPickerOpenState(false);
       setReady(true);
       return;
     }
-    // Makhdom: no forced branch picker — auto-select first region if available
-    if (branches.length > 0) {
-      const first = branches[0];
-      setSelectedSlug(first.slug);
+
+    let cancelled = false;
+    (async () => {
       try {
-        localStorage.setItem(BRANCH_STORAGE_KEY, first.slug);
+        const { data: sessionData } = await supabase.auth.getSession();
+        const uid = sessionData.session?.user?.id;
+        if (uid) {
+          const { data: addrs } = await supabase
+            .from("user_addresses")
+            .select("lat, lng, is_default")
+            .eq("user_id", uid);
+          const rows = addrs || [];
+          const chosen = rows.find((a) => a.is_default) || rows[0];
+          const lat = Number(chosen?.lat);
+          const lng = Number(chosen?.lng);
+          if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            const hit = nearestRegion(lat, lng);
+            if (!cancelled && hit) {
+              applySlug(hit.slug);
+              return;
+            }
+          }
+        }
       } catch {
         /* ignore */
       }
-      setPickerOpenState(false);
-      setReady(true);
-      return;
-    }
-    setPickerOpenState(false);
-    setReady(true);
-  }, [branches, branchesQuery.isLoading, searchParams, selectedSlug, staffMode]);
+
+      const pos = await getPosition();
+      if (!cancelled && pos) {
+        const hit = nearestRegion(pos.lat, pos.lng);
+        if (hit) {
+          applySlug(hit.slug);
+          return;
+        }
+      }
+      if (!cancelled) {
+        setPickerOpenState(false);
+        setReady(true);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [branches, regionsQuery.isLoading, searchParams, selectedSlug, staffMode]);
 
   const selectedBranch = useMemo(
     () => branches.find((b) => b.slug === selectedSlug) || null,
@@ -223,8 +238,8 @@ export function BranchProvider({ children }: { children: ReactNode }) {
     branches,
     ratesByBranch,
     selectedBranch,
-    loading: (!staffMode && branchesQuery.isLoading) || !ready,
-    needsPicker: !staffMode && ready && !selectedBranch,
+    loading: (!staffMode && regionsQuery.isLoading) || !ready,
+    needsPicker: false,
     selectBranch,
     clearBranch,
     openPicker,

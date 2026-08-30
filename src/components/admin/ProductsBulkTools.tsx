@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { applyBranchFilter } from "@/lib/branch-scope";
+import { guardLegacyWrite } from "@/lib/legacy-isolation";
 import {
   downloadProductsTemplate,
   parseAndValidateProductsFile,
@@ -87,6 +88,7 @@ const ProductsBulkTools = ({ categories, productsCount, scopedBranchIds, writeBr
     if (deleteConfirmText.trim() !== "حذف") return;
     setDeleting(true);
     try {
+      guardLegacyWrite("حذف المنتجات");
       // Collect all product ids in pages
       const PAGE = 1000;
       let ids: string[] = [];

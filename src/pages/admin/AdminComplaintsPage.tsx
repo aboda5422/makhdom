@@ -12,6 +12,7 @@ import { MessageSquare, Clock, CheckCircle, Loader2 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 type Complaint = Database["public"]["Tables"]["complaints"]["Row"];
 type ComplaintStatus = Database["public"]["Enums"]["complaint_status"];
@@ -30,8 +31,9 @@ const AdminComplaintsPage = () => {
   const [filterStatus, setFilterStatus] = useState<string>("all");
 
   const { data: complaints, isLoading } = useQuery({
-    queryKey: ["admin-complaints", scopedBranchIds],
+    queryKey: ["admin-complaints", scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return [] as Complaint[];
       let q = supabase.from("complaints").select("*").order("created_at", { ascending: false });
       q = applyBranchFilter(q, scopedBranchIds);
       const { data, error } = await q;

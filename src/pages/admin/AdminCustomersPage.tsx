@@ -27,6 +27,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 const STATUS_META: Record<string, { label: string; variant: "default" | "destructive" | "secondary" }> = {
   active: { label: "مفعّل", variant: "default" },
@@ -146,6 +147,11 @@ const AdminCustomersPage = () => {
 
   const fetchCustomers = async () => {
     setLoading(true);
+    if (isSharedSanamDatabase()) {
+      setCustomers([]);
+      setLoading(false);
+      return;
+    }
     const { data: profiles } = await supabase
       .from("profiles")
       .select("*")

@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useBranch } from "@/contexts/BranchContext";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 
 interface AnnouncementData {
   id: string;
@@ -36,7 +37,7 @@ const AnnouncementBar = () => {
 
   useEffect(() => {
     const fetch = async () => {
-      if (!selectedBranch?.id) {
+      if (isSharedSanamDatabase() || !selectedBranch?.id) {
         setAnnouncements([]);
         return;
       }

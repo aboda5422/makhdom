@@ -61,6 +61,8 @@ import SubcontractorOrdersPage from "./pages/subcontractor/SubcontractorOrdersPa
 import SubcontractorTechniciansPage from "./pages/subcontractor/SubcontractorTechniciansPage";
 import SubcontractorEarningsPage from "./pages/subcontractor/SubcontractorEarningsPage";
 import SubcontractorProfilePage from "./pages/subcontractor/SubcontractorProfilePage";
+import SubcontractorRegisterPage from "./pages/subcontractor/SubcontractorRegisterPage";
+import RegionPickerDialog from "./components/branch/RegionPickerDialog";
 
 const queryClient = new QueryClient();
 
@@ -138,6 +140,7 @@ const App = () => (
 
             {/* Subcontractor Routes */}
             <Route path="/subcontractor/login" element={<SubcontractorLoginPage />} />
+            <Route path="/subcontractor/register" element={<SubcontractorRegisterPage />} />
             <Route path="/subcontractor" element={<SubcontractorDashboard />} />
             <Route path="/subcontractor/orders" element={<SubcontractorOrdersPage />} />
             <Route path="/subcontractor/technicians" element={<SubcontractorTechniciansPage />} />
@@ -148,6 +151,7 @@ const App = () => (
           </Routes>
           <MobileBottomNav />
           <MobileSwipeNavigation />
+          <RegionPickerDialog />
           </CartProvider>
           </BranchProvider>
         </BrowserRouter>

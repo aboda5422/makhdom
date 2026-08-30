@@ -82,7 +82,7 @@ const TechnicianLoginPage = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-[1.2rem]">
           <div className="flex justify-center">
-            <MakhdomLogo variant="full" className="justify-center" />
+            <MakhdomLogo variant="full" className="mx-auto h-14 max-w-[240px]" />
           </div>
           <div>
             <CardTitle className="text-xl flex items-center justify-center gap-2">

@@ -372,7 +372,7 @@ const AuthPage = () => {
         <div className="w-full max-w-md px-4">
           <div className="bg-card rounded-2xl border p-6 shadow-sm">
             <div className="text-center mb-6">
-              <MakhdomLogo variant="full" className="justify-center mb-3" />
+              <MakhdomLogo variant="full" className="mx-auto mb-3 h-14 max-w-[240px]" />
               <h1 className="font-heading font-bold text-xl">
                 {isLogin ? "تسجيل الدخول" : "إنشاء حساب جديد"}
               </h1>

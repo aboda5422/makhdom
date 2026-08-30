@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { User, Package, MapPin, Mail, Save, Loader2, AlertTriangle, ShoppingCart, Settings, Trash2, ShieldAlert, LogOut, Plus, Pencil, X, KeyRound, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -155,7 +156,9 @@ const ProfilePage = () => {
 
       const [profileRes, ordersRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("user_id", session.user.id).maybeSingle(),
-        supabase.from("orders").select("*, order_items(*)").eq("user_id", session.user.id).order("created_at", { ascending: false }),
+        isSharedSanamDatabase()
+          ? Promise.resolve({ data: [] as any[] })
+          : supabase.from("orders").select("*, order_items(*)").eq("user_id", session.user.id).order("created_at", { ascending: false }),
       ]);
 
       if (profileRes.data) {
@@ -164,7 +167,7 @@ const ProfilePage = () => {
           full_name: profileRes.data.full_name || session.user.user_metadata?.full_name || "",
           phone: profileRes.data.phone || "",
           address: profileRes.data.address || "",
-          city: profileRes.data.city || "مكة المكرمة",
+          city: profileRes.data.city || "خميس مشيط",
         });
       } else {
         setForm(f => ({ ...f, full_name: session.user.user_metadata?.full_name || "" }));

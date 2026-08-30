@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Shield, Clock, Star, Phone } from "lucide-react";
+import { ArrowLeft, Shield, Clock, Star, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { MakhdomLogo } from "@/components/brand/MakhdomLogo";
 
 const HeroBanner = () => {
   const { lang } = useLanguage();
@@ -25,10 +24,6 @@ const HeroBanner = () => {
           <div className="inline-flex items-center gap-2 bg-[#0F2744]/5 border border-[#C9A227]/30 rounded-full px-3 py-1 text-sm text-[#0F2744]">
             <span className="w-2 h-2 rounded-full bg-[#C9A227] animate-pulse" />
             {isAr ? BRAND.locationsAr : BRAND.locationsEn}
-          </div>
-
-          <div className="md:hidden">
-            <MakhdomLogo variant="full" />
           </div>
 
           <h1 className="font-heading font-bold text-3xl md:text-4xl leading-tight text-[#0F2744]">
@@ -58,10 +53,10 @@ const HeroBanner = () => {
               variant="outline"
               className="border-[#0F2744]/20 text-[#0F2744] hover:bg-[#0F2744]/5 hover:text-[#0F2744]"
             >
-              <a href={`tel:${BRAND.phoneTel}`}>
-                <Phone className="h-4 w-4 ml-2 text-[#C9A227]" />
-                {BRAND.phoneDisplay}
-              </a>
+              <Link to="/subcontractor/register">
+                <Building2 className="h-4 w-4 ml-2 text-[#C9A227]" />
+                {isAr ? "انضم كشركة منفّذة" : "Join as a partner company"}
+              </Link>
             </Button>
           </div>
         </div>

@@ -164,7 +164,7 @@ const Header = () => {
             <SheetContent side="right" className="w-[300px] p-0 overflow-y-auto">
               <SheetHeader className="p-4 pr-12 border-b">
                 <SheetTitle className="!mt-0 text-center">
-                  <MakhdomLogo variant="light" className="justify-center mx-auto" />
+                  <MakhdomLogo variant="light" className="mx-auto h-[60px] max-w-[275px] object-center" />
                 </SheetTitle>
               </SheetHeader>
               <div className="p-4 space-y-4">
@@ -201,7 +201,7 @@ const Header = () => {
                   <MapPin className="h-5 w-5 text-primary" />
                   <span className="text-muted-foreground">{t("المنطقة:", "Region:")}</span>
                   <span className="font-semibold truncate max-w-[160px]">
-                    {selectedBranch?.city || selectedBranch?.name || BRAND.locationsAr}
+                    {selectedBranch?.city || selectedBranch?.name || t("حدد المنطقة", "Choose region")}
                   </span>
                   <ChevronDown className="h-4 w-4 mr-auto text-primary" />
                 </button>
@@ -255,10 +255,10 @@ const Header = () => {
           </Sheet>
         )}
 
-        {/* Logo: mark (short) on mobile, full lockup (light) on desktop */}
-        <Link to="/" className="shrink-0">
+        {/* Logo: أيقونة مختصرة على الموبايل، مستطيل كامل على سطح المكتب */}
+        <Link to="/" className="shrink-0 flex items-center">
           <MakhdomLogo variant="mark" className="md:hidden" />
-          <MakhdomLogo variant="full" className="hidden md:flex" />
+          <MakhdomLogo variant="full" className="hidden md:block h-12 max-w-[220px]" />
         </Link>
 
         {/* Selected branch */}
@@ -270,7 +270,7 @@ const Header = () => {
         >
           <MapPin className="h-4 w-4 shrink-0" />
           <span className="font-semibold truncate">
-            {selectedBranch?.city || selectedBranch?.name || BRAND.locationsAr}
+            {selectedBranch?.city || selectedBranch?.name || t("حدد المنطقة", "Choose region")}
           </span>
           <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-80" />
         </button>

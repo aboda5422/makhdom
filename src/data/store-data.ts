@@ -29,7 +29,7 @@ export const categorySections: CategorySection[] = [
   { id: "specialty", title: "خدمات متخصصة", titleEn: "Specialty Services", sortOrder: 8 },
 ];
 
-/** بلاطة خدمة مولّدة بالذكاء الاصطناعي — نمط بطاقات سنام */
+/** بلاطة خدمة مولّدة بالذكاء الاصطناعي */
 const tile = (id: string) => `/category-tiles/${id}.webp`;
 
 export const categories: Category[] = [

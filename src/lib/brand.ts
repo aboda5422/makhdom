@@ -14,7 +14,7 @@ export const BRAND = {
     "منصة مخدوم تجمع أفضل مؤسسات الصيانة والفنيين المتخصصين — كهرباء، سباكة، مكيفات، دهانات وأكثر. اطلب خدمتك بسهولة وتتبّع الفني حتى إتمام العمل.",
   descriptionEn:
     "Makhdom connects you with trusted maintenance companies and skilled technicians — electrical, plumbing, AC, painting and more.",
-  siteUrl: "https://makhdom.sa",
+  siteUrl: "https://makhdom.xbarawa.com",
   phoneDisplay: "0509501019",
   phoneTel: "0509501019",
   phoneAltDisplay: "0502001221",

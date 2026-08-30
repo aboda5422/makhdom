@@ -16,6 +16,8 @@ import { CATEGORY_SECTIONS_SETTING_KEY, invalidateCategoryQueries } from "@/hook
 import { categorySections as defaultSections, type CategorySection } from "@/data/store-data";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { applyBranchFilter, writeBranchId } from "@/lib/branch-scope";
+import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
+import { localCategories, localCategorySections } from "@/lib/local-catalog";
 
 type CategoryRow = {
   id: string;
@@ -83,8 +85,9 @@ const AdminCategoriesPage = () => {
   const [moveTargetSection, setMoveTargetSection] = useState("");
 
   const { data: categories, isLoading: catsLoading } = useQuery({
-    queryKey: ["admin-categories", scopedBranchIds],
+    queryKey: ["admin-categories", scopedBranchIds, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return localCategories() as CategoryRow[];
       let q = supabase
         .from("categories")
         .select("id, name, name_en, image, slug, section, is_active, sort_order, branch_id")
@@ -97,8 +100,9 @@ const AdminCategoriesPage = () => {
   });
 
   const { data: savedSections, isLoading: sectionsLoading } = useQuery({
-    queryKey: ["store-settings", CATEGORY_SECTIONS_SETTING_KEY],
+    queryKey: ["store-settings", CATEGORY_SECTIONS_SETTING_KEY, isSharedSanamDatabase()],
     queryFn: async () => {
+      if (isSharedSanamDatabase()) return localCategorySections as CategorySection[];
       const { data, error } = await supabase
         .from("store_settings")
         .select("value")
