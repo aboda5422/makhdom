@@ -15,6 +15,7 @@ import { MessageSquare, Plus, Clock, CheckCircle, Loader2, Image, X, Send } from
 import { useRecaptcha } from "@/hooks/useRecaptcha";
 import { pickImage } from "@/lib/native-camera";
 import { useBranch } from "@/contexts/BranchContext";
+import { asOrderBranchId } from "@/lib/branch";
 
 type ComplaintStatus = "open" | "in_progress" | "resolved";
 
@@ -125,7 +126,7 @@ const CustomerComplaintsPage = () => {
         type,
         message,
         image_urls: imageUrls,
-        branch_id: order?.branch_id || selectedBranch?.id || null,
+        branch_id: order?.branch_id || asOrderBranchId(selectedBranch?.id),
       } as any);
       if (error) throw error;
     },

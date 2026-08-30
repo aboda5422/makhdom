@@ -28,6 +28,15 @@ export type BranchDeliveryRate = {
 
 export const BRANCH_STORAGE_KEY = "makhdom:selected_branch_slug";
 
+export function isUuid(value?: string | null): boolean {
+  return !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+/** Region slugs like "khamis-mushait" are not valid orders.branch_id values. */
+export function asOrderBranchId(value?: string | null): string | null {
+  return isUuid(value) ? value : null;
+}
+
 /** Saudi national short address e.g. ANCAW32154 */
 export const NATIONAL_ADDRESS_LOOKUP_ENABLED = true;
 

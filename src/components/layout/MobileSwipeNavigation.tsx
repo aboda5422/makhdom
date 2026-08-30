@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-/** Main storefront tabs — same order as MobileBottomNav */
-const TABS = ["/", "/categories", "/cart", "/profile"] as const;
+/** Main storefront tabs — Home / Services / Account (طلب خدمة opens a sheet) */
+const TABS = ["/", "/categories", "/profile"] as const;
 
 const MIN_DX = 72;
 const MAX_DURATION_MS = 700;
@@ -12,8 +12,7 @@ const HORIZONTAL_RATIO = 1.35;
 function resolveTabIndex(pathname: string): number {
   if (pathname === "/") return 0;
   if (pathname.startsWith("/categories") || pathname.startsWith("/category/")) return 1;
-  if (pathname.startsWith("/cart")) return 2;
-  if (pathname.startsWith("/profile")) return 3;
+  if (pathname.startsWith("/profile")) return 2;
   return -1;
 }
 
@@ -27,6 +26,7 @@ function isIgnoredTarget(target: EventTarget | null): boolean {
         "select",
         "[contenteditable='true']",
         "[data-no-swipe]",
+        "[data-embla]",
         "[role='dialog']",
         "[data-state='open']",
         ".overflow-x-auto",
@@ -39,7 +39,7 @@ function isIgnoredTarget(target: EventTarget | null): boolean {
 }
 
 /**
- * Mobile-only horizontal swipe between main tabs (Home → Categories → Cart → Profile).
+ * Mobile-only horizontal swipe between main tabs (Home → Services → Account).
  * Ignores vertical scrolls, form fields, dialogs, and horizontal carousels.
  */
 const MobileSwipeNavigation = () => {

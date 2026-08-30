@@ -36,6 +36,7 @@ import {
   isValidNationalAddress,
   normalizeNationalAddress,
   addressHasCoords,
+  asOrderBranchId,
   IMMEDIATE_DELIVERY_LABEL,
   isBranchOpenNow,
   immediateDeliveryClosedMessage,
@@ -523,7 +524,7 @@ const CheckoutPage = () => {
         total,
         status: "pending",
         payment_method: paymentMethod === "cash" ? "cash" : "online",
-        branch_id: selectedBranch.id,
+        branch_id: asOrderBranchId(selectedBranch.id),
         national_address: hasNational ? national : null,
         notes: `وقت التوصيل: ${selectedTime} | الفرع: ${selectedBranch.name}`,
       } as any)

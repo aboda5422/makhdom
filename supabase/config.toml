@@ -41,3 +41,6 @@ verify_jwt = false
 
 [functions.geocode-national]
 verify_jwt = false
+
+[functions.ai-suggest-service]
+verify_jwt = false

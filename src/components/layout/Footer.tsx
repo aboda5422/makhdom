@@ -47,7 +47,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-[#0F2744] text-white mt-8">
+    <footer className="bg-[#0F2744] text-white mt-8 [&_:is(h1,h2,h3,h4,h5,h6)]:text-white">
       <div className="container py-10">
         {/* Top section: Logo + Social + App download */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8 pb-8 border-b border-[#C9A227]/25">

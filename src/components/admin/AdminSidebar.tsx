@@ -14,10 +14,12 @@ import {
   Megaphone,
   Mail,
   Timer,
+  Image as ImageIcon,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { clearDemoAdminSession } from "@/lib/demo-admin";
 import { allowedAdminPaths } from "@/lib/staff-access";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { MakhdomLogo } from "@/components/brand/MakhdomLogo";
@@ -55,6 +57,7 @@ const settingsItems = [
   { title: "سجل المدفوعات", url: "/admin/payments", icon: Wallet },
   { title: "سجل البريد الإلكتروني", url: "/admin/email-logs", icon: Mail },
   { title: "الشعارات والإعلانات", url: "/admin/announcements", icon: Megaphone },
+  { title: "صور الواجهة", url: "/admin/hero", icon: ImageIcon },
   { title: "الإعدادات", url: "/admin/settings", icon: Settings },
 ];
 
@@ -74,6 +77,7 @@ export function AdminSidebar() {
   const filterItems = (items: typeof mainItems) => items.filter((item) => allowed.has(item.url));
 
   const handleLogout = async () => {
+    clearDemoAdminSession();
     await supabase.auth.signOut();
     navigate("/admin/login");
   };

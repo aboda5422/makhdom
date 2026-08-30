@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { User, Package, MapPin, Mail, Save, Loader2, AlertTriangle, ShoppingCart, Settings, Trash2, ShieldAlert, LogOut, Plus, Pencil, X, KeyRound, FileText } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { User, Package, MapPin, Mail, Save, Loader2, AlertTriangle, Wrench, Settings, Trash2, ShieldAlert, LogOut, Plus, Pencil, X, KeyRound, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isSharedSanamDatabase } from "@/lib/legacy-isolation";
 import { Button } from "@/components/ui/button";
@@ -31,13 +31,17 @@ const statusMap: Record<string, { label: string; labelEn: string; color: string 
 
 const ProfilePage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t, lang } = useLanguage();
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("profile");
+  const [activeTab, setActiveTab] = useState(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    return tab === "orders" || tab === "addresses" || tab === "settings" ? tab : "profile";
+  });
   const [form, setForm] = useState({ full_name: "", phone: "", address: "", city: "مكة المكرمة" });
   const [editingProfile, setEditingProfile] = useState(false);
   const [cancelOrderId, setCancelOrderId] = useState<string | null>(null);
@@ -54,6 +58,15 @@ const ProfilePage = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
+
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab === "orders" || tab === "addresses" || tab === "settings") {
+      setActiveTab(tab);
+    } else if (!tab) {
+      setActiveTab("profile");
+    }
+  }, [searchParams]);
 
   const handleStartDelete = async () => {
     setDeleteOpen(true);
@@ -430,7 +443,7 @@ const ProfilePage = () => {
                         if (error) {
                           toast.error(t("فشل حفظ العنوان", "Failed to save address"));
                         } else {
-                          toast.success(t("تم حفظ العنوان بنجاح! يمكنك الآن التسوق", "Address saved! You can now start shopping"));
+                          toast.success(t("تم حفظ العنوان بنجاح! يمكنك الآن طلب خدمة", "Address saved! You can now request a service"));
                           setShowAddAddress(false);
                           setAddressesRefreshKey((k) => k + 1);
                           notifyAddressesChanged();
@@ -446,8 +459,8 @@ const ProfilePage = () => {
                 )}
 
                 <Button onClick={() => navigate("/")} variant="outline" className="w-full gap-2">
-                  <ShoppingCart className="h-4 w-4" />
-                  {t("متابعة التسوق", "Continue Shopping")}
+                  <Wrench className="h-4 w-4" />
+                  {t("اطلب خدمة الآن", "Request a service")}
                 </Button>
               </CardContent>
             </Card>
@@ -460,7 +473,7 @@ const ProfilePage = () => {
                 <CardContent className="py-12 text-center">
                   <Package className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
                   <p className="text-muted-foreground">{t("لا توجد طلبات بعد", "No orders yet")}</p>
-                  <Button variant="outline" className="mt-4" onClick={() => navigate("/")}>{t("تسوّق الآن", "Shop Now")}</Button>
+                  <Button variant="outline" className="mt-4" onClick={() => navigate("/")}>{t("اطلب خدمة الآن", "Request a service")}</Button>
                 </CardContent>
               </Card>
             ) : (
@@ -589,27 +602,27 @@ const ProfilePage = () => {
           <TabsContent value="settings">
             <Card>
               <CardHeader>
-                <div className="flex items-center justify-between gap-3">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Settings className="h-5 w-5 text-primary" />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <CardTitle className="text-lg flex items-center gap-2 min-w-0">
+                    <Settings className="h-5 w-5 shrink-0 text-primary" />
                     {t("الإعدادات", "Settings")}
                   </CardTitle>
-                  <div className="flex flex-wrap items-center justify-end gap-3 shrink-0">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <button
                       type="button"
                       onClick={() => setShowPasswordForm((v) => !v)}
-                      className="flex items-center gap-2 text-sm text-primary hover:opacity-80 transition-opacity"
+                      className="inline-flex items-center gap-2 text-sm text-primary hover:opacity-80 transition-opacity"
                     >
-                      <KeyRound className="h-4 w-4" />
+                      <KeyRound className="h-4 w-4 shrink-0" />
                       <span>{t("تعديل كلمة المرور", "Change password")}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="flex items-center gap-2 text-sm text-destructive hover:opacity-80 transition-opacity"
+                      className="inline-flex items-center gap-2 text-sm text-destructive hover:opacity-80 transition-opacity"
                       aria-label={t("تسجيل الخروج", "Sign out")}
                     >
-                      <LogOut className="h-4 w-4" />
+                      <LogOut className="h-4 w-4 shrink-0" />
                       <span>{t("تسجيل الخروج", "Sign out")}</span>
                     </button>
                   </div>

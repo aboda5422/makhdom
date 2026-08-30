@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { DEMO_ADMIN_USER_ID, hasDemoAdminSession } from "@/lib/demo-admin";
 import { pickAdminRole, type AdminPanelRole } from "@/lib/staff-access";
 
 export type AdminBranch = { id: string; name: string; slug: string; city: string | null };
@@ -47,6 +48,23 @@ function AdminAuthProviderInner({ children }: { children: ReactNode }) {
   useEffect(() => {
     const check = async () => {
       try {
+        if (hasDemoAdminSession()) {
+          setUserId(DEMO_ADMIN_USER_ID);
+          setRole("site_admin");
+          setBranchIds([]);
+          try {
+            const { data: allBranches } = await supabase
+              .from("branches")
+              .select("id, name, slug, city")
+              .eq("is_active", true)
+              .order("name");
+            setBranches((allBranches as AdminBranch[]) || []);
+          } catch {
+            setBranches([]);
+          }
+          return;
+        }
+
         const {
           data: { session },
         } = await supabase.auth.getSession();

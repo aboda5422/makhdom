@@ -44,6 +44,7 @@ import AdminSalesPage from "./pages/admin/AdminSalesPage";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminCustomersPage from "./pages/admin/AdminCustomersPage";
 import AdminAnnouncementsPage from "./pages/admin/AdminAnnouncementsPage";
+import AdminHeroSlidesPage from "./pages/admin/AdminHeroSlidesPage";
 import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
 import AdminEmailLogsPage from "./pages/admin/AdminEmailLogsPage";
 // Technician pages (was driver/courier)
@@ -115,6 +116,7 @@ const App = () => (
             <Route path="/admin/complaints" element={<AdminComplaintsPage />} />
             <Route path="/admin/customers" element={<AdminCustomersPage />} />
             <Route path="/admin/announcements" element={<AdminAnnouncementsPage />} />
+            <Route path="/admin/hero" element={<AdminHeroSlidesPage />} />
             <Route path="/admin/drivers" element={<AdminDriversPage />} />
             <Route path="/admin/branches" element={<AdminBranchesPage />} />
             <Route path="/admin/settings" element={<AdminSettingsPage />} />

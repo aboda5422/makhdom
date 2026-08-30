@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { MapPin, Clock, Loader2, ClipboardList, AlertTriangle } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate, Link, useSearchParams, useLocation } from "react-router-dom";
+import { MapPin, Clock, Loader2, ClipboardList, AlertTriangle, Pencil } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -13,13 +13,16 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import SavedAddresses from "@/components/address/SavedAddresses";
 import AddressMapPicker from "@/components/address/AddressMapPicker";
+import { AuthPanel } from "@/components/auth/AuthPanel";
 import {
   addressHasCoords,
+  asOrderBranchId,
   formatAddressLabel,
+  notifyAddressesChanged,
   type CustomerAddressPayload,
 } from "@/lib/branch";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { startGuestSession, isAnonymousUser } from "@/lib/guest";
+import { isAnonymousUser } from "@/lib/guest";
 import {
   ProblemMediaAttachments,
   type ProblemAttachment,
@@ -33,27 +36,39 @@ import {
 
 const timeSlots = [
   "في أقرب وقت",
-  "8:00 - 10:00 صباحاً",
-  "10:00 - 12:00 ظهراً",
-  "12:00 - 2:00 ظهراً",
-  "2:00 - 4:00 عصراً",
-  "4:00 - 6:00 مساءً",
-  "6:00 - 8:00 مساءً",
+  "8:00 - 12:00 صباحاً",
+  "12:00 - 4:00 عصراً",
+  "4:00 - 8:00 مساءً",
 ];
 
 const ServiceCheckoutPage = () => {
-  const { items, clearRequest } = useServiceRequest();
+  const { items, removeService, draft, clearDraft } = useServiceRequest();
   const { selectedBranch } = useBranch();
   const { active: activeZones } = useActiveDeliveryZones(selectedBranch?.id);
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { t, lang } = useLanguage();
+  const serviceId = searchParams.get("service");
+  const checkoutItems =
+    serviceId
+      ? items.filter((i) => i.service.id === serviceId)
+      : items.length === 1
+        ? items
+        : [];
+  const returnPath = `${location.pathname}${location.search}`;
 
   const [user, setUser] = useState<any>(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [problemDescription, setProblemDescription] = useState("");
-  const [attachments, setAttachments] = useState<ProblemAttachment[]>([]);
+  const [savedPhone, setSavedPhone] = useState("");
+  const [editingPhone, setEditingPhone] = useState(false);
+  const [editingAddress, setEditingAddress] = useState(false);
+  const [problemDescription, setProblemDescription] = useState(draft.description);
+  const [attachments, setAttachments] = useState<ProblemAttachment[]>(draft.attachments);
   const [selectedTime, setSelectedTime] = useState(timeSlots[0]);
   const [selectedAddress, setSelectedAddress] = useState<CustomerAddressPayload | null>(null);
   const [showMapPicker, setShowMapPicker] = useState(false);
@@ -61,28 +76,61 @@ const ServiceCheckoutPage = () => {
   const [submitted, setSubmitted] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
 
+  const applySession = useCallback(async (sessionUser: any | null) => {
+    setUser(sessionUser);
+    if (!sessionUser) {
+      setIsGuest(true);
+      return;
+    }
+    let guest = isAnonymousUser(sessionUser);
+    const { data } = await supabase
+      .from("profiles")
+      .select("full_name, phone, is_guest")
+      .eq("user_id", sessionUser.id)
+      .maybeSingle();
+    if (data?.is_guest) guest = true;
+    setIsGuest(guest);
+    if (!guest && data?.full_name) setName((prev) => prev || data.full_name || "");
+    if (data?.phone) {
+      setSavedPhone(data.phone);
+      setPhone((prev) => prev || data.phone);
+    }
+    const { data: defaultAddr } = await supabase
+      .from("user_addresses")
+      .select("id, label, address, lat, lng, national_address")
+      .eq("user_id", sessionUser.id)
+      .order("is_default", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (defaultAddr) {
+      setSelectedAddress((prev) => prev ?? (defaultAddr as CustomerAddressPayload));
+    }
+  }, []);
+
   useEffect(() => {
-    if (!items.length) {
+    if (submitted) return;
+    if (!checkoutItems.length) {
       navigate("/cart", { replace: true });
       return;
     }
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        supabase
-          .from("profiles")
-          .select("full_name, phone")
-          .eq("user_id", session.user.id)
-          .maybeSingle()
-          .then(({ data }) => {
-            if (data?.full_name) setName(data.full_name);
-            if (data?.phone) setPhone(data.phone);
-          });
-      }
+    let cancelled = false;
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (cancelled) return;
+      await applySession(session?.user ?? null);
+      if (!cancelled) setSessionChecked(true);
     });
-  }, [items.length, navigate]);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      applySession(session?.user ?? null);
+    });
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, [applySession, checkoutItems.length, navigate, submitted]);
 
-  const serviceNames = items
+  const serviceNames = checkoutItems
     .map((i) => (lang === "ar" ? i.service.name : i.service.nameEn))
     .join(" · ");
 
@@ -91,6 +139,63 @@ const ServiceCheckoutPage = () => {
     addressHasCoords(selectedAddress) &&
     activeZones.length > 0 &&
     !isLocationCovered(selectedAddress.lat!, selectedAddress.lng!, activeZones);
+
+  const persistPhone = async (uid: string, value: string) => {
+    const next = value.trim();
+    if (!next) return;
+    if (next === savedPhone) {
+      setEditingPhone(false);
+      return;
+    }
+    const { error } = await supabase.from("profiles").update({ phone: next }).eq("user_id", uid);
+    if (error) return;
+    setSavedPhone(next);
+    setEditingPhone(false);
+  };
+
+  const persistDefaultAddress = async (uid: string, addr: CustomerAddressPayload) => {
+    await supabase.from("user_addresses").update({ is_default: false }).eq("user_id", uid);
+    if (addr.id) {
+      await supabase
+        .from("user_addresses")
+        .update({
+          label: addr.label,
+          address: addr.address,
+          lat: addr.lat,
+          lng: addr.lng,
+          national_address: addr.national_address || null,
+          is_default: true,
+        })
+        .eq("id", addr.id);
+    } else {
+      const { data } = await supabase
+        .from("user_addresses")
+        .insert({
+          user_id: uid,
+          label: addr.label,
+          address: addr.address,
+          lat: addr.lat,
+          lng: addr.lng,
+          national_address: addr.national_address || null,
+          is_default: true,
+        })
+        .select("id")
+        .single();
+      if (data?.id) setSelectedAddress({ ...addr, id: data.id });
+    }
+    await supabase.from("profiles").update({ address: addr.address }).eq("user_id", uid);
+    notifyAddressesChanged();
+    setEditingAddress(false);
+  };
+
+  const handleAddressPicked = async (addr: CustomerAddressPayload) => {
+    setSelectedAddress(addr);
+    setShowMapPicker(false);
+    setEditingAddress(false);
+    if (user?.id && !isGuest) {
+      await persistDefaultAddress(user.id, addr);
+    }
+  };
 
   const placeRequest = async () => {
     if (!name.trim() || !phone.trim()) {
@@ -110,19 +215,19 @@ const ServiceCheckoutPage = () => {
       return;
     }
 
-    setProcessing(true);
-    let uid = user?.id;
-    if (!uid) {
-      try {
-        const guest = await startGuestSession();
-        uid = guest.user.id;
-        setUser(guest.user);
-      } catch {
-        setProcessing(false);
-        toast({ title: t("خطأ", "Error"), description: t("تعذر إنشاء الجلسة", "Could not start session"), variant: "destructive" });
-        return;
-      }
+    if (!user?.id || isGuest) {
+      toast({
+        title: t("يلزم تسجيل الدخول", "Sign in required"),
+        description: t("سجّل دخولك أو أنشئ حساباً لإكمال طلب الخدمة", "Sign in or create an account to complete the request"),
+        variant: "destructive",
+      });
+      return;
     }
+
+    setProcessing(true);
+    const uid = user.id;
+    await persistPhone(uid, phone);
+    await persistDefaultAddress(uid, selectedAddress);
 
     const notesParts = [
       `الخدمات: ${serviceNames}`,
@@ -130,6 +235,16 @@ const ServiceCheckoutPage = () => {
       `الوقت المفضل: ${selectedTime}`,
       selectedBranch ? `المنطقة: ${selectedBranch.name}` : "",
     ].filter(Boolean);
+
+    let branchId = asOrderBranchId(selectedBranch?.id);
+    if (!branchId && selectedBranch?.slug) {
+      const { data: dbBranch } = await supabase
+        .from("branches")
+        .select("id")
+        .eq("slug", selectedBranch.slug)
+        .maybeSingle();
+      branchId = asOrderBranchId(dbBranch?.id);
+    }
 
     const { data: order, error } = await supabase
       .from("orders")
@@ -146,7 +261,7 @@ const ServiceCheckoutPage = () => {
         total: 0,
         status: "pending",
         payment_method: "cash",
-        branch_id: selectedBranch?.id || null,
+        branch_id: branchId,
         national_address: selectedAddress.national_address || null,
         notes: notesParts.join(" | "),
       } as any)
@@ -177,7 +292,7 @@ const ServiceCheckoutPage = () => {
       }
     }
 
-    const orderItems = items.map(({ service }) => ({
+    const orderItems = checkoutItems.map(({ service }) => ({
       order_id: order.id,
       product_name: lang === "ar" ? service.name : service.nameEn,
       product_image: null,
@@ -187,7 +302,8 @@ const ServiceCheckoutPage = () => {
     }));
 
     await supabase.from("order_items").insert(orderItems);
-    clearRequest();
+    checkoutItems.forEach(({ service }) => removeService(service.id));
+    clearDraft();
     setOrderId(order.id);
     setSubmitted(true);
     setProcessing(false);
@@ -212,6 +328,11 @@ const ServiceCheckoutPage = () => {
             <Button asChild>
               <Link to={`/order/${orderId}`}>{t("تتبّع الطلب", "Track request")}</Link>
             </Button>
+            {items.length > 0 && (
+              <Button variant="outline" asChild>
+                <Link to="/cart">{t("إكمال طلب آخر", "Complete another request")}</Link>
+              </Button>
+            )}
             <Button variant="outline" asChild>
               <Link to="/">{t("العودة للرئيسية", "Back home")}</Link>
             </Button>
@@ -222,6 +343,20 @@ const ServiceCheckoutPage = () => {
     );
   }
 
+  if (!sessionChecked) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center py-16">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  const needsAuth = !user || isGuest;
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -231,7 +366,7 @@ const ServiceCheckoutPage = () => {
         <div className="bg-muted/30 rounded-xl p-4 mb-6">
           <p className="text-sm font-medium mb-2">{t("الخدمات المطلوبة:", "Requested services:")}</p>
           <ul className="space-y-1">
-            {items.map(({ service }) => (
+            {checkoutItems.map(({ service }) => (
               <li key={service.id} className="text-sm flex items-center gap-2">
                 <span>{service.icon}</span>
                 {lang === "ar" ? service.name : service.nameEn}
@@ -240,6 +375,21 @@ const ServiceCheckoutPage = () => {
           </ul>
         </div>
 
+        {needsAuth ? (
+          <AuthPanel
+            nextPath={returnPath}
+            allowGuest={false}
+            description={t(
+              "لإكمال طلب الخدمة سجّل دخولك أو أنشئ حساباً جديداً. وضع الضيف غير متاح هنا.",
+              "Sign in or create an account to complete the service request. Guest mode is not available here."
+            )}
+            onAuthenticated={() => {
+              supabase.auth.getSession().then(({ data: { session } }) => {
+                applySession(session?.user ?? null);
+              });
+            }}
+          />
+        ) : (
         <div className="space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
@@ -247,8 +397,36 @@ const ServiceCheckoutPage = () => {
               <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1" required />
             </div>
             <div>
-              <Label>{t("رقم الجوال", "Phone")}</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" className="mt-1" required />
+              <Label className="flex items-center justify-between gap-2">
+                <span>{t("رقم الجوال", "Phone")}</span>
+                {savedPhone && !editingPhone && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingPhone(true)}
+                    className="p-1 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10"
+                    aria-label={t("تعديل رقم الجوال", "Edit phone")}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </Label>
+              {savedPhone && !editingPhone ? (
+                <p className="mt-1 h-10 flex items-center rounded-md border bg-muted/30 px-3 text-sm font-medium" dir="ltr">
+                  {phone}
+                </p>
+              ) : (
+                <Input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  onBlur={() => {
+                    if (user?.id && !isGuest && phone.trim()) persistPhone(user.id, phone);
+                  }}
+                  dir="ltr"
+                  className="mt-1"
+                  placeholder="05XXXXXXXX"
+                  required
+                />
+              )}
             </div>
           </div>
 
@@ -270,18 +448,29 @@ const ServiceCheckoutPage = () => {
           <div>
             <Label className="flex items-center gap-2 mb-2">
               <MapPin className="h-4 w-4 text-primary" />
-              {t("موقع تنفيذ الخدمة", "Service location")}
+              <span className="flex-1">{t("موقع تنفيذ الخدمة", "Service location")}</span>
+              {selectedAddress && !editingAddress && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingAddress(true);
+                    setShowMapPicker(false);
+                  }}
+                  className="p-1 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10"
+                  aria-label={t("تعديل العنوان", "Edit address")}
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              )}
             </Label>
-            {selectedAddress ? (
+            {selectedAddress && !editingAddress ? (
               <div className="space-y-3">
-                <div className="rounded-xl border p-4 flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{formatAddressLabel(selectedAddress.label)}</p>
-                    <p className="text-sm text-muted-foreground mt-1">{selectedAddress.address}</p>
-                  </div>
-                  <Button variant="outline" size="sm" onClick={() => setSelectedAddress(null)}>
-                    {t("تغيير", "Change")}
-                  </Button>
+                <div className="rounded-xl border bg-muted/30 p-4">
+                  <p className="font-medium">{formatAddressLabel(selectedAddress.label)}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{selectedAddress.address}</p>
+                  {selectedAddress.national_address && (
+                    <p className="text-xs font-mono mt-1" dir="ltr">{selectedAddress.national_address}</p>
+                  )}
                 </div>
                 {addressOutsideCoverage && (
                   <div className="flex items-start gap-2 text-sm bg-destructive/10 text-destructive border border-destructive/30 rounded-lg p-3">
@@ -291,18 +480,13 @@ const ServiceCheckoutPage = () => {
                 )}
               </div>
             ) : showMapPicker ? (
-              <AddressMapPicker
-                onAddressSelected={(addr) => {
-                  setSelectedAddress(addr);
-                  setShowMapPicker(false);
-                }}
-              />
+              <AddressMapPicker onAddressSelected={handleAddressPicked} />
             ) : (
               <div className="space-y-3">
                 {user && !isAnonymousUser(user) && (
                   <SavedAddresses
                     onSelect={(addr) =>
-                      setSelectedAddress({
+                      handleAddressPicked({
                         id: addr.id,
                         label: addr.label,
                         address: addr.address,
@@ -343,13 +527,6 @@ const ServiceCheckoutPage = () => {
             </div>
           </div>
 
-          {!user && (
-            <p className="text-xs text-muted-foreground">
-              {t("سيتم إنشاء حساب ضيف تلقائياً لمتابعة طلبك.", "A guest account will be created to track your request.")}{" "}
-              <Link to="/auth" className="text-primary underline">{t("أو سجّل دخولك", "Or sign in")}</Link>
-            </p>
-          )}
-
           <Button
             className="w-full h-12 text-base"
             onClick={placeRequest}
@@ -358,6 +535,7 @@ const ServiceCheckoutPage = () => {
             {processing ? <Loader2 className="h-5 w-5 animate-spin" /> : t("إرسال طلب الخدمة", "Submit service request")}
           </Button>
         </div>
+        )}
       </main>
 
       <div className="hidden md:block">

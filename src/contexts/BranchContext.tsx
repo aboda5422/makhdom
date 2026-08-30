@@ -78,6 +78,20 @@ export function BranchProvider({ children }: { children: ReactNode }) {
     enabled: !staffMode,
   });
 
+  const dbBranchesQuery = useQuery({
+    queryKey: ["branches-table"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("branches")
+        .select("id, slug, city, name")
+        .eq("is_active", true);
+      if (error) return [];
+      return data || [];
+    },
+    staleTime: 60_000,
+    enabled: !staffMode,
+  });
+
   const ratesQuery = useQuery({
     queryKey: ["branch-delivery-rates"],
     queryFn: async (): Promise<BranchDeliveryRate[]> => {
@@ -98,7 +112,16 @@ export function BranchProvider({ children }: { children: ReactNode }) {
     enabled: !staffMode,
   });
 
-  const branches = regionsQuery.data || SERVICE_REGIONS.map(regionToBranch);
+  const branches = useMemo(() => {
+    const regions = regionsQuery.data || SERVICE_REGIONS.map(regionToBranch);
+    const dbRows = dbBranchesQuery.data || [];
+    return regions.map((b) => {
+      const db = dbRows.find(
+        (r) => r.slug === b.slug || r.city === b.city || r.name === b.name
+      );
+      return db ? { ...b, id: db.id } : b;
+    });
+  }, [regionsQuery.data, dbBranchesQuery.data]);
   const ratesByBranch = useMemo(() => {
     const map: Record<string, BranchDeliveryRate[]> = {};
     for (const r of ratesQuery.data || []) {

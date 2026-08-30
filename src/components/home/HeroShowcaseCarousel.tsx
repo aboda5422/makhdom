@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { HERO_SLIDES } from "@/data/hero-slides";
+import { DEFAULT_HERO_SLIDES, heroIcon, useHeroSlides } from "@/data/hero-slides";
 
 type HeroShowcaseCarouselProps = {
   isAr: boolean;
@@ -13,10 +12,15 @@ type HeroShowcaseCarouselProps = {
 const AUTOPLAY_MS = 5000;
 
 const HeroShowcaseCarousel = ({ isAr, className, flush }: HeroShowcaseCarouselProps) => {
+  const { data } = useHeroSlides();
+  const slides = data?.length ? data : DEFAULT_HERO_SLIDES;
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
     align: "start",
     direction: "ltr",
+    watchDrag: true,
+    dragFree: false,
+    dragThreshold: 8,
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -45,13 +49,15 @@ const HeroShowcaseCarousel = ({ isAr, className, flush }: HeroShowcaseCarouselPr
   }, [emblaApi]);
 
   useEffect(() => {
+    emblaApi?.reInit();
+  }, [emblaApi, slides.length]);
+
+  useEffect(() => {
     if (!emblaApi || isPaused) return;
     const timer = window.setInterval(() => emblaApi.scrollNext(), AUTOPLAY_MS);
     return () => window.clearInterval(timer);
   }, [emblaApi, isPaused]);
 
-  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
-  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
   const scrollTo = useCallback((index: number) => emblaApi?.scrollTo(index), [emblaApi]);
 
   return (
@@ -64,27 +70,29 @@ const HeroShowcaseCarousel = ({ isAr, className, flush }: HeroShowcaseCarouselPr
     >
       <div
         ref={emblaRef}
+        data-no-swipe
         className={cn(
-          "overflow-hidden w-full flex-1 md:h-full",
+          "overflow-hidden w-full flex-1 cursor-grab active:cursor-grabbing touch-pan-y",
           flush
-            ? "rounded-none shadow-none ring-0 md:rounded-e-2xl md:rounded-s-none md:shadow-lg md:shadow-[#0F2744]/10 md:ring-1 md:ring-[#0F2744]/10"
-            : "rounded-2xl shadow-lg shadow-[#0F2744]/10 ring-1 ring-[#0F2744]/10",
+            ? "rounded-none shadow-none ring-0 md:absolute md:inset-0 md:h-auto md:rounded-none"
+            : "rounded-2xl shadow-lg shadow-[#0F2744]/10 ring-1 ring-[#0F2744]/10 md:h-full",
         )}
         dir="ltr"
       >
-        <div className="flex">
-          {HERO_SLIDES.map((slide, index) => {
-            const Icon = slide.icon;
+        <div className="flex h-full">
+          {slides.map((slide, index) => {
+            const Icon = heroIcon(slide.icon);
             const isActive = index === selectedIndex;
 
             return (
-              <div key={slide.id} className="min-w-0 shrink-0 grow-0 basis-full">
-                <div className="relative w-full aspect-[16/9] md:aspect-auto md:h-full md:min-h-[240px] overflow-hidden bg-[#0F2744]">
+              <div key={slide.id} className="min-w-0 shrink-0 grow-0 basis-full md:h-full">
+                <div className="relative w-full aspect-[16/9] md:aspect-auto md:h-full overflow-hidden bg-[#0F2744]">
                   <img
                     src={slide.image}
                     alt={isAr ? slide.titleAr : slide.titleEn}
+                    draggable={false}
                     className={cn(
-                      "absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[5000ms] ease-out",
+                      "pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none transition-transform duration-[5000ms] ease-out",
                       isActive ? "scale-105" : "scale-100",
                     )}
                     loading={index === 0 ? "eager" : "lazy"}
@@ -116,25 +124,8 @@ const HeroShowcaseCarousel = ({ isAr, className, flush }: HeroShowcaseCarouselPr
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={scrollPrev}
-        aria-label={isAr ? "الشريحة السابقة" : "Previous slide"}
-        className="absolute top-[calc(50%-12px)] -translate-y-1/2 start-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#0F2744] opacity-100 md:opacity-0 shadow-md transition-opacity md:group-hover:opacity-100 hover:bg-white"
-      >
-        <ChevronLeft className="h-4 w-4" />
-      </button>
-      <button
-        type="button"
-        onClick={scrollNext}
-        aria-label={isAr ? "الشريحة التالية" : "Next slide"}
-        className="absolute top-[calc(50%-12px)] -translate-y-1/2 end-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#0F2744] opacity-100 md:opacity-0 shadow-md transition-opacity md:group-hover:opacity-100 hover:bg-white"
-      >
-        <ChevronRight className="h-4 w-4" />
-      </button>
-
-      <div className={cn("mt-3 flex items-center justify-center gap-1.5", flush && "max-md:mt-2")}>
-        {HERO_SLIDES.map((slide, index) => (
+      <div className={cn("mt-3 flex items-center justify-center gap-1.5", flush && "max-md:mt-2 md:absolute md:bottom-3 md:inset-x-0 md:z-10 md:mt-0")}>
+        {slides.map((slide, index) => (
           <button
             key={slide.id}
             type="button"

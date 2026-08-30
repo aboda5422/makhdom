@@ -1,20 +1,15 @@
-import { Link, useLocation } from "react-router-dom";
-import { Home, LayoutGrid, ClipboardList, User } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { ClipboardList, Home, LayoutGrid, Plus, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useServiceRequest } from "@/contexts/CartContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useServiceRequest } from "@/contexts/CartContext";
+import { QuickServiceSheet } from "@/components/service/QuickServiceSheet";
 
 const MobileBottomNav = () => {
   const location = useLocation();
-  const { totalServices } = useServiceRequest();
+  const [searchParams] = useSearchParams();
   const { t } = useLanguage();
-
-  const items = [
-    { path: "/", icon: Home, label: t("الرئيسية", "Home") },
-    { path: "/categories", icon: LayoutGrid, label: t("الخدمات", "Services") },
-    { path: "/cart", icon: ClipboardList, label: t("طلباتي", "My Requests"), badge: totalServices },
-    { path: "/profile", icon: User, label: t("حسابي", "Account") },
-  ];
+  const { quickServiceOpen, setQuickServiceOpen } = useServiceRequest();
 
   if (
     location.pathname.startsWith("/admin") ||
@@ -25,40 +20,63 @@ const MobileBottomNav = () => {
     return null;
   }
 
+  const onHome = location.pathname === "/" && !quickServiceOpen;
+  const onServices =
+    (location.pathname.startsWith("/categor") || location.pathname.startsWith("/category")) &&
+    !quickServiceOpen;
+  const onOrders = location.pathname.startsWith("/profile") && searchParams.get("tab") === "orders" && !quickServiceOpen;
+  const onAccount = location.pathname.startsWith("/profile") && searchParams.get("tab") !== "orders" && !quickServiceOpen;
+
+  const itemClass = (active: boolean) =>
+    cn(
+      "relative flex flex-col items-center justify-end gap-1 h-full pb-2 text-[10.5px] leading-none transition-colors",
+      active ? "text-[#C9A227] font-bold" : "text-[#0F2744]/70 font-medium",
+    );
+
   return (
     <>
-      <div className="h-16 md:hidden" aria-hidden />
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
-        <div className="flex items-center justify-around h-16">
-          {items.map((item) => {
-            const isActive =
-              item.path === "/"
-                ? location.pathname === "/"
-                : location.pathname.startsWith(item.path);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
+      <div className="h-[76px] md:hidden" aria-hidden />
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 overflow-visible">
+        <div className="relative overflow-visible bg-white shadow-[0_-8px_24px_rgba(15,39,68,0.08)] pb-[env(safe-area-inset-bottom)]">
+          <div className="grid grid-cols-5 h-16 overflow-visible">
+            <Link to="/" className={itemClass(onHome)}>
+              <Home className="h-[22px] w-[22px]" />
+              <span>{t("الرئيسية", "Home")}</span>
+            </Link>
+            <Link to="/categories" className={itemClass(onServices)}>
+              <LayoutGrid className="h-[22px] w-[22px]" />
+              <span>{t("الخدمات", "Services")}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setQuickServiceOpen(true)}
+              className={itemClass(quickServiceOpen)}
+              aria-label={t("طلب خدمة", "Request a service")}
+            >
+              <span
                 className={cn(
-                  "relative flex flex-col items-center justify-center gap-1 flex-1 h-full text-[11px] transition-colors",
-                  isActive ? "text-primary font-bold" : "text-muted-foreground"
+                  "flex h-12 w-12 -mt-3 shrink-0 items-center justify-center rounded-full bg-[#C9A227] text-white",
+                  "shadow-[0_4px_12px_rgba(201,162,39,0.35)]",
+                  "hover:bg-[#A8841A] active:scale-95 transition-transform",
+                  quickServiceOpen && "ring-2 ring-[#C9A227]/30",
                 )}
               >
-                <div className="relative">
-                  <Icon className={cn("h-6 w-6", isActive && "text-primary")} />
-                  {item.badge && item.badge > 0 ? (
-                    <span className="absolute -top-1.5 -right-2 bg-primary text-primary-foreground text-[10px] font-bold min-w-[18px] h-[18px] rounded-full flex items-center justify-center px-1">
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </div>
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+                <Plus className="h-6 w-6" strokeWidth={2.75} />
+              </span>
+              <span>{t("طلب خدمة", "Request")}</span>
+            </button>
+            <Link to="/profile?tab=orders" className={itemClass(onOrders)}>
+              <ClipboardList className="h-[22px] w-[22px]" />
+              <span>{t("طلباتي", "Orders")}</span>
+            </Link>
+            <Link to="/profile" className={itemClass(onAccount)}>
+              <User className="h-[22px] w-[22px]" />
+              <span>{t("حسابي", "Account")}</span>
+            </Link>
+          </div>
         </div>
       </nav>
+      <QuickServiceSheet open={quickServiceOpen} onOpenChange={setQuickServiceOpen} />
     </>
   );
 };

@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { MakhdomLogo } from "@/components/brand/MakhdomLogo";
 import { pickAdminRole } from "@/lib/staff-access";
 import { staffEmailFromUsername } from "@/lib/admin-username";
+import { isDemoAdminCredentials, startDemoAdminSession } from "@/lib/demo-admin";
 
 const REMEMBER_KEY = "makhdom:admin-login-remember";
 
@@ -43,6 +44,28 @@ const AdminLoginPage = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+
+    if (isDemoAdminCredentials(email, password)) {
+      startDemoAdminSession();
+      if (rememberPassword) {
+        localStorage.setItem(REMEMBER_KEY, JSON.stringify({ email, password }));
+      } else {
+        localStorage.removeItem(REMEMBER_KEY);
+      }
+      const authEmail = staffEmailFromUsername(email);
+      void supabase.auth.signInWithPassword({ email: authEmail, password }).then(({ error }) => {
+        if (!error) return;
+        void supabase.auth.signUp({
+          email: authEmail,
+          password,
+          options: { data: { full_name: "مدير مخدوم" } },
+        });
+      });
+      toast.success("مرحباً بك في لوحة التحكم");
+      navigate("/admin");
+      setLoading(false);
+      return;
+    }
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email: staffEmailFromUsername(email),

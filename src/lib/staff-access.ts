@@ -59,6 +59,7 @@ const ALL_ADMIN_PATHS = [
   "/admin/payments",
   "/admin/email-logs",
   "/admin/announcements",
+  "/admin/hero",
   "/admin/settings",
 ];
 

@@ -10,7 +10,7 @@ import { pickImage } from "@/lib/native-camera";
 interface ImageUploadProps {
   value: string;
   onChange: (url: string) => void;
-  folder: "products" | "categories";
+  folder: "products" | "categories" | "hero";
   label?: string;
 }
 

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { categories, categorySections as staticSections } from "@/data/store-data";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCategorySections } from "@/hooks/useCategories";
-import { cn } from "@/lib/utils";
+import { SectionHeading } from "@/components/home/SectionHeading";
 
 const CategoryTile = ({
   to,
@@ -28,29 +28,22 @@ const CategoryTile = ({
     >
       <Link
         to={to}
+        aria-label={name}
         className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-2xl"
       >
-        <div
-          className={cn(
-            "aspect-square rounded-2xl overflow-hidden relative",
-            "bg-[#f6f7f9] border border-black/[0.04]",
-            "transition-all duration-300 ease-out",
-            "group-hover:-translate-y-1 group-hover:shadow-lg group-hover:shadow-[#C9A227]/20",
-            "group-active:scale-[0.98]"
-          )}
-        >
+        <div className="aspect-square rounded-2xl overflow-hidden relative bg-[#F4F6F8] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-active:scale-[0.98]">
           {!imgFailed ? (
             <img
               src={image}
               alt={name}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
               loading="lazy"
               onError={() => setImgFailed(true)}
             />
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 bg-gradient-to-b from-[#FBF8F1] to-white">
               <span className="text-4xl">{icon}</span>
-              <p className="text-[11px] sm:text-xs font-bold text-center leading-tight line-clamp-2 text-foreground">
+              <p className="text-[11px] sm:text-xs font-bold text-center leading-tight line-clamp-2 text-[#0F2744]">
                 {name}
               </p>
             </div>
@@ -64,7 +57,9 @@ const CategoryTile = ({
 const HomeSections = () => {
   const { lang } = useLanguage();
   const { data: dbSections } = useCategorySections();
-  const sections = dbSections?.length ? dbSections : staticSections;
+  const sections = (dbSections?.length ? dbSections : staticSections).filter(
+    (section) => section.id !== "popular",
+  );
 
   return (
     <div className="space-y-10">
@@ -74,17 +69,14 @@ const HomeSections = () => {
 
         return (
           <section key={section.id}>
-            <div className="flex items-center justify-between mb-5 gap-3">
-              <h2 className="font-heading font-bold text-2xl md:text-3xl text-right">
-                {lang === "ar" ? section.title : section.titleEn}
-              </h2>
-              <Link
-                to="/categories"
-                className="text-xs sm:text-sm text-primary font-semibold hover:underline shrink-0"
-              >
-                {lang === "ar" ? "عرض الكل" : "View all"}
-              </Link>
-            </div>
+            <SectionHeading
+              title={lang === "ar" ? section.title : section.titleEn}
+              action={
+                <Link to="/categories" className="text-sm font-semibold text-[#C9A227] hover:underline shrink-0">
+                  {lang === "ar" ? "عرض الكل" : "View all"}
+                </Link>
+              }
+            />
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
               {sectionCats.map((cat) => (
                 <CategoryTile

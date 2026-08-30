@@ -40,7 +40,7 @@ export const usePageTracking = () => {
           path: location.pathname,
           referrer: document.referrer || null,
           user_agent: navigator.userAgent.slice(0, 200),
-          branch_id: selectedBranch?.id || null,
+          branch_id: selectedBranch?.id && /^[0-9a-f-]{36}$/i.test(selectedBranch.id) ? selectedBranch.id : null,
         });
       } catch {
         // silent fail - tracking should never break the app

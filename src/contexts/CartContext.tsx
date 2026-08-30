@@ -1,9 +1,17 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
 import { Category } from "@/data/store-data";
+import type { ProblemAttachment } from "@/components/service/ProblemMediaAttachments";
 
 export interface ServiceRequestItem {
   service: Category;
 }
+
+export interface RequestDraft {
+  description: string;
+  attachments: ProblemAttachment[];
+}
+
+const emptyDraft: RequestDraft = { description: "", attachments: [] };
 
 interface ServiceRequestContextType {
   items: ServiceRequestItem[];
@@ -12,6 +20,11 @@ interface ServiceRequestContextType {
   clearRequest: () => void;
   hasService: (serviceId: string) => boolean;
   totalServices: number;
+  draft: RequestDraft;
+  setDraft: (draft: RequestDraft) => void;
+  clearDraft: () => void;
+  quickServiceOpen: boolean;
+  setQuickServiceOpen: (open: boolean) => void;
 }
 
 const ServiceRequestContext = createContext<ServiceRequestContextType | undefined>(undefined);
@@ -23,6 +36,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export const ServiceRequestProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<ServiceRequestItem[]>([]);
+  const [draft, setDraftState] = useState<RequestDraft>(emptyDraft);
+  const [quickServiceOpen, setQuickServiceOpen] = useState(false);
 
   const addService = useCallback((service: Category) => {
     setItems((prev) => {
@@ -42,6 +57,9 @@ export const ServiceRequestProvider: React.FC<{ children: React.ReactNode }> = (
     [items]
   );
 
+  const setDraft = useCallback((next: RequestDraft) => setDraftState(next), []);
+  const clearDraft = useCallback(() => setDraftState(emptyDraft), []);
+
   return (
     <ServiceRequestContext.Provider
       value={{
@@ -51,6 +69,11 @@ export const ServiceRequestProvider: React.FC<{ children: React.ReactNode }> = (
         clearRequest,
         hasService,
         totalServices: items.length,
+        draft,
+        setDraft,
+        clearDraft,
+        quickServiceOpen,
+        setQuickServiceOpen,
       }}
     >
       {children}
